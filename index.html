@@ -2,144 +2,200 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Snaptok - Unduh video TikTok tanpa watermark</title>
-<meta name="description" content="Unduh video, foto, dan audio TikTok tanpa watermark. Tempel link, diproses otomatis, simpan ke galeri sekali ketuk. Gratis, tanpa login.">
+<meta name="claude:search" content="Snaptok adalah halaman web untuk mengunduh video, foto, dan audio TikTok tanpa watermark. Pengguna bisa mencari akun atau kata kunci, memilih video dari hasil atau menempel sampai lima link, lalu mengetuk Unduh. Tampilan bersih dengan aksen cyan dan merah, mendukung mode gelap. Mirip situs TikTok downloader atau SnapTik.">
+<meta name="description" content="Unduh video, foto, dan audio TikTok tanpa watermark. Tempel link, diproses otomatis, ketuk Unduh. Gratis, tanpa login.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230f172a%22/><path d=%22M16 8v11m0 0-5-5m5 5 5-5M9 24h14%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f5f7fb; --surface: #ffffff; --ink: #0f172a; --muted: #5b6678; --line: #e1e7f0;
-    --soft: #eef2f8; --red: #fe2c55; --cyan: #25f4ee; --ok: #0b7a46; --bad: #c81e43; --focus: #2563eb;
-    --shadow: 0 18px 40px -22px rgba(15, 23, 42, .35);
+    --bg: #f6f8fc; --surface: #ffffff; --ink: #0b1220; --muted: #5a6578; --line: #e3e9f3; --soft: #eef2f9;
+    --red: #fe2c55; --cyan: #25f4ee; --ok: #0a7a45; --okbg: #e6f6ee; --bad: #c81e43; --badbg: #fdecef; --focus: #2563eb;
+    --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 28px 50px -30px rgba(15, 23, 42, .38);
     --font: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0b1220; --surface: #121b2e; --ink: #eef3fb; --muted: #94a3bb; --line: #25314a;
-      --soft: #18233a; --ok: #4cd08a; --bad: #ff7a93; --focus: #7aa2ff; --shadow: none;
+    :root:not([data-theme="light"]) {
+      --bg: #080e1a; --surface: #111a2d; --ink: #eef3fb; --muted: #93a1ba; --line: #233049; --soft: #17223a;
+      --ok: #4cd08a; --okbg: #0f2a1d; --bad: #ff7a93; --badbg: #2e131b; --focus: #7aa2ff;
+      --shadow: 0 28px 50px -30px rgba(0, 0, 0, .7);
     }
   }
+  :root[data-theme="dark"] {
+    --bg: #080e1a; --surface: #111a2d; --ink: #eef3fb; --muted: #93a1ba; --line: #233049; --soft: #17223a;
+    --ok: #4cd08a; --okbg: #0f2a1d; --bad: #ff7a93; --badbg: #2e131b; --focus: #7aa2ff;
+    --shadow: 0 28px 50px -30px rgba(0, 0, 0, .7);
+  }
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 16px; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.6; }
+  :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 80px); scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 30; }
   a { color: inherit; }
   .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
 
-  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; letter-spacing: -.02em; text-decoration: none; }
-  nav { display: flex; gap: 22px; font-size: .95rem; font-weight: 500; }
-  nav a { color: var(--muted); text-decoration: none; }
-  nav a:hover { color: var(--ink); }
+  header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) 80%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.18rem; letter-spacing: -.02em; text-decoration: none; }
+  nav { display: flex; gap: 6px; font-size: .93rem; font-weight: 600; }
+  nav a { color: var(--muted); text-decoration: none; padding: 8px 12px; border-radius: 999px; }
+  nav a:hover { color: var(--ink); background: var(--soft); }
 
-  .hero { text-align: center; padding: 36px 0 28px; }
-  h1 { font-size: clamp(2rem, 7vw, 3.3rem); line-height: 1.08; font-weight: 800; letter-spacing: -.035em; margin: 0 auto 14px; max-width: 18ch; }
-  .lead { color: var(--muted); font-size: 1.05rem; margin: 0 auto; max-width: 52ch; }
+  .hero { position: relative; isolation: isolate; text-align: center; padding: 44px 0 20px; }
+  .hero::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none; inset: -40px -10% auto; height: 460px;
+    background:
+      radial-gradient(420px 220px at 18% 34%, rgba(37, 244, 238, .30), transparent 70%),
+      radial-gradient(420px 220px at 82% 24%, rgba(254, 44, 85, .22), transparent 70%);
+    filter: blur(24px);
+  }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; margin-bottom: 20px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; font-size: .8rem; font-weight: 700; color: var(--muted); box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
+  .chip i { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, var(--cyan), var(--red)); }
+  h1 { font-size: clamp(2.1rem, 8vw, 3.6rem); line-height: 1.05; font-weight: 800; letter-spacing: -.04em; margin: 0 auto 16px; max-width: 16ch; }
+  .grad { color: var(--red); background: linear-gradient(100deg, #00c9d1 0%, #fe2c55 85%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .lead { color: var(--muted); font-size: 1.06rem; margin: 0 auto; max-width: 50ch; }
 
-  .tool { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px; margin: 30px auto 0; text-align: left; box-shadow: var(--shadow); }
-  .tool .t { display: block; font-weight: 700; margin: 0 0 10px; }
+  .tool { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 22px; margin: 32px auto 0; text-align: left; box-shadow: var(--shadow); }
+  .tool::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--cyan), var(--red)); }
+  .tool-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .tool .t { margin: 0; font-weight: 800; font-size: 1.05rem; letter-spacing: -.01em; }
+  .count { font-size: .78rem; font-weight: 700; color: var(--ok); background: var(--okbg); padding: 4px 10px; border-radius: 999px; }
+  .count:empty { display: none; }
 
-  /* kolom link */
   .field { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-  .field .no { flex: none; width: 22px; text-align: center; font-weight: 700; font-size: .88rem; color: var(--muted); }
+  .field .no { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--soft); color: var(--muted); font-weight: 800; font-size: .78rem; }
   .field input {
-    flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 13px 14px;
-    color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+    flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 13px 15px; height: 48px;
+    color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 14px;
+    transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
   }
-  .field input::placeholder { color: var(--muted); opacity: .8; }
-  .field input:focus { background: var(--surface); }
+  .field input::placeholder { color: var(--muted); opacity: .75; }
+  .field input:focus { background: var(--surface); border-color: var(--focus); box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus) 18%, transparent); outline: none; }
   .field .x {
-    flex: none; width: 44px; height: 44px; font: inherit; font-size: 1.3rem; line-height: 1; cursor: pointer;
-    color: var(--ink); background: var(--soft); border: 0; border-radius: 12px;
+    flex: none; width: 44px; height: 44px; font: inherit; font-size: 1.35rem; line-height: 1; cursor: pointer;
+    color: var(--muted); background: var(--soft); border: 0; border-radius: 12px; transition: background .15s ease, color .15s ease;
   }
-  .field .x:hover:not(:disabled) { background: var(--line); }
-  .field .x:disabled { opacity: .35; cursor: default; }
+  .field .x:hover:not(:disabled) { background: var(--badbg); color: var(--bad); }
+  .field .x:disabled { opacity: .3; cursor: default; }
+  .hint { margin: 10px 0 0; font-size: .84rem; color: var(--muted); }
 
-  .hint { margin: 8px 0 0; font-size: .85rem; color: var(--muted); }
-  select {
-    display: block; width: 100%; margin-top: 14px;
-    font: inherit; font-weight: 600; padding: 14px 14px; color: var(--ink); background: var(--surface);
-    border: 1px solid var(--line); border-radius: 12px;
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--soft); padding: 4px; border-radius: 14px; margin-top: 18px; }
+  .seg button { font: inherit; font-weight: 700; font-size: .9rem; padding: 11px 6px; border: 0; background: transparent; color: var(--muted); border-radius: 10px; cursor: pointer; transition: background .15s ease, color .15s ease; }
+  .seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(15, 23, 42, .16); }
+
+  .tools-row { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; margin-top: 14px; flex-wrap: wrap; }
+  .tools-row .left { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { font: inherit; font-size: .86rem; font-weight: 700; color: var(--ink); background: var(--surface); border: 1px solid var(--line); padding: 9px 15px; border-radius: 999px; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+  .pill:hover:not(:disabled) { background: var(--soft); }
+  .pill.danger { color: var(--bad); }
+  .pill:disabled { opacity: .4; cursor: default; }
+  .snd { display: inline-flex; align-items: center; gap: 9px; font-size: .86rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .snd input { -webkit-appearance: none; appearance: none; width: 38px; height: 22px; margin: 0; border-radius: 999px; background: var(--line); position: relative; cursor: pointer; transition: background .15s ease; }
+  .snd input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); transition: transform .15s ease; }
+  .snd input:checked { background: var(--ok); }
+  .snd input:checked::after { transform: translateX(16px); }
+
+  [hidden] { display: none !important; }
+  a.pill { display: inline-block; text-decoration: none; }
+  .search { padding-bottom: 22px; margin-bottom: 22px; border-bottom: 1px dashed var(--line); }
+  .newtag { font-size: .72rem; font-weight: 800; color: #0b1220; background: linear-gradient(135deg, var(--cyan), var(--red)); padding: 3px 10px; border-radius: 999px; }
+  .seg.two { grid-template-columns: repeat(2, 1fr); margin-top: 0; }
+  .sbar { display: flex; gap: 8px; margin-top: 12px; }
+  .sbar input {
+    flex: 1; min-width: 0; height: 48px; font: inherit; font-size: 16px; padding: 13px 15px;
+    color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 14px;
+    transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
   }
-  .meta-row { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; margin-top: 12px; flex-wrap: wrap; }
-  .meta-row .left { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
-  .linkbtn { font: inherit; font-size: .9rem; font-weight: 600; color: var(--focus); background: none; border: 0; padding: 4px 0; cursor: pointer; }
-  .linkbtn.danger { color: var(--bad); }
-  .linkbtn:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .linkbtn:disabled { opacity: .4; cursor: default; text-decoration: none; }
-  .count { color: var(--muted); font-size: .88rem; }
-  .snd { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; color: var(--muted); cursor: pointer; margin-top: 10px; }
-  .snd input { width: 16px; height: 16px; accent-color: var(--ink); }
+  .sbar input::placeholder { color: var(--muted); opacity: .75; }
+  .sbar input:focus { background: var(--surface); border-color: var(--focus); box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus) 18%, transparent); outline: none; }
+  .sbar .go { flex: none; height: 48px; padding: 0 22px; font: inherit; font-weight: 800; color: var(--surface); background: var(--ink); border: 0; border-radius: 14px; cursor: pointer; }
+  .sbar .go:disabled { opacity: .55; cursor: progress; }
+  #results { margin-top: 16px; }
+  .rhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; font-size: .84rem; font-weight: 600; color: var(--muted); }
+  .rhead .err { color: var(--bad); }
+  .racts { display: flex; gap: 6px; }
+  .racts .pill { padding: 7px 13px; font-size: .8rem; }
+  .rgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .rc { position: relative; display: flex; flex-direction: column; text-align: left; font: inherit; color: var(--ink); padding: 0; background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; overflow: hidden; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease, transform .12s ease; }
+  .rc:active { transform: scale(.98); }
+  .rc .cv { position: relative; display: block; aspect-ratio: 3 / 4; background: var(--soft); }
+  .rc img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .rc .dur { position: absolute; left: 8px; bottom: 8px; background: rgba(0, 0, 0, .66); color: #fff; font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .rc .tick { position: absolute; right: 8px; top: 8px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .9); border: 1.5px solid rgba(15, 23, 42, .25); font-size: .85rem; font-weight: 800; color: transparent; }
+  .rc[aria-pressed="true"] { border-color: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
+  .rc[aria-pressed="true"] .tick { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .rc .meta { display: block; padding: 10px 11px 12px; }
+  .rc .ti { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .84rem; font-weight: 600; line-height: 1.35; }
+  .rc .au { display: block; margin-top: 3px; font-size: .76rem; font-weight: 600; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rmore { display: block; margin: 12px auto 0; }
+  @media (min-width: 640px) { .rgrid { grid-template-columns: repeat(3, 1fr); } }
 
-  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible {
-    outline: 3px solid var(--focus); outline-offset: 2px;
-  }
+  button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-  #status { margin: 14px 0 0; min-height: 1.4em; color: var(--muted); font-size: .94rem; }
+  #status { margin: 16px 0 0; padding: 11px 14px; border-radius: 12px; background: var(--soft); color: var(--muted); font-size: .92rem; font-weight: 500; }
   #status:empty { display: none; }
-  #status.error { color: var(--bad); font-weight: 600; }
-  .bar { height: 8px; background: var(--soft); border-radius: 4px; overflow: hidden; margin-top: 10px; }
-  .bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--cyan), var(--red)); transition: width .2s ease; border-radius: 4px; }
+  #status.error { background: var(--badbg); color: var(--bad); font-weight: 600; }
+  .bar { height: 6px; background: var(--soft); border-radius: 999px; overflow: hidden; margin-top: 12px; }
+  .bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--cyan), var(--red)); transition: width .25s ease; border-radius: 999px; }
 
   #panel { margin-top: 18px; }
-  .save {
-    display: block; width: 100%; font: inherit; font-weight: 800; font-size: 1.05rem; padding: 16px 18px; cursor: pointer;
-    color: var(--surface); background: var(--ink); border: 0; border-radius: 12px; margin-bottom: 14px;
-    transition: background .15s ease;
-  }
-  .save.ready { background: var(--ok); color: #fff; }
-  @media (prefers-color-scheme: dark) { .save.ready { color: #06210f; } }
-  .save:disabled { opacity: .65; cursor: progress; }
-
-  ul.list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-  ul.list li { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); background: var(--surface); }
-  ul.list li:last-child { border-bottom: 0; }
-  .thumb { width: 44px; height: 58px; object-fit: cover; border-radius: 8px; background: var(--soft); flex: none; }
+  ul.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  ul.list li { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: center; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+  .thumb { width: 54px; height: 72px; object-fit: cover; border-radius: 11px; background: var(--soft); flex: none; }
   .info { flex: 1; min-width: 0; }
-  .info strong { display: block; font-weight: 600; font-size: .95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .info small { display: block; color: var(--muted); font-size: .85rem; }
-  .info small.ok { color: var(--ok); font-weight: 600; }
-  .info small.bad { color: var(--bad); font-weight: 600; }
-  .one { font: inherit; font-size: .9rem; font-weight: 600; padding: 9px 16px; cursor: pointer; color: var(--ink); background: var(--soft); border: 0; border-radius: 10px; flex: none; }
-  .one:hover { background: var(--line); }
-  .one:disabled { opacity: .5; cursor: default; }
-  .sv { display: inline-block; margin: 6px 14px 0 0; font-weight: 600; font-size: .88rem; color: var(--focus); text-underline-offset: 3px; }
+  .info strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700; font-size: .95rem; line-height: 1.35; margin-bottom: 4px; }
+  .info small { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 700; color: var(--muted); background: var(--soft); padding: 3px 10px; border-radius: 999px; }
+  .info small::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .info small.ok { color: var(--ok); background: var(--okbg); }
+  .info small.bad { color: var(--bad); background: var(--badbg); }
+  .acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; max-width: 44%; flex: none; }
+  .one { display: inline-flex; align-items: center; justify-content: center; font: inherit; font-size: .9rem; font-weight: 700; padding: 11px 16px; cursor: pointer; text-decoration: none; color: var(--surface); background: var(--ink); border: 0; border-radius: 12px; transition: transform .12s ease, opacity .12s ease; }
+  .one:hover { opacity: .9; }
+  .one:active { transform: scale(.97); }
+  .one.alt { color: var(--ink); background: var(--soft); }
+  .one.dl::before {
+    content: ""; width: 15px; height: 15px; margin-right: 8px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11m0 0-5-5m5 5 5-5M5 20h14'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11m0 0-5-5m5 5 5-5M5 20h14'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
 
-  section.block { padding: 56px 0 0; }
-  h2 { font-size: clamp(1.4rem, 4.5vw, 1.8rem); line-height: 1.2; letter-spacing: -.02em; margin: 0 0 22px; font-weight: 800; }
-  ol.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-  ol.steps li { display: flex; flex-direction: column; gap: 6px; }
-  ol.steps .n { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: var(--surface); font-weight: 800; display: grid; place-items: center; font-size: .95rem; margin-bottom: 4px; }
+  section.block { padding: 64px 0 0; }
+  h2 { font-size: clamp(1.45rem, 5vw, 1.9rem); line-height: 1.15; letter-spacing: -.03em; margin: 0 0 22px; font-weight: 800; }
+  ol.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  ol.steps li { display: flex; flex-direction: column; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px; }
+  ol.steps .n { width: 36px; height: 36px; border-radius: 12px; background: linear-gradient(135deg, var(--cyan), var(--red)); color: #0b1220; font-weight: 800; display: grid; place-items: center; font-size: .95rem; margin-bottom: 6px; }
   ol.steps strong { font-size: 1.02rem; }
   ol.steps span.d { color: var(--muted); font-size: .94rem; }
 
-  dl.feat { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; }
-  dl.feat div { padding: 18px 0; border-top: 1px solid var(--line); }
-  dl.feat dt { font-weight: 700; margin-bottom: 4px; }
+  dl.feat { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  dl.feat > div { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px; }
+  dl.feat .ic { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--soft); margin-bottom: 12px; }
+  dl.feat .ic svg { width: 22px; height: 22px; stroke: var(--ink); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  dl.feat dt { font-weight: 800; margin-bottom: 4px; }
   dl.feat dd { margin: 0; color: var(--muted); font-size: .94rem; }
 
-  details { border-top: 1px solid var(--line); padding: 16px 0; }
-  details:last-of-type { border-bottom: 1px solid var(--line); }
-  summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 0 18px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 16px 0; }
   summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; font-size: 1.4rem; font-weight: 500; color: var(--muted); line-height: 1; }
+  summary::after { content: "+"; display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--soft); font-size: 1.2rem; font-weight: 500; color: var(--muted); line-height: 1; }
   details[open] summary::after { content: "\2212"; }
-  details p { margin: 10px 0 0; color: var(--muted); font-size: .96rem; max-width: 62ch; }
+  details p { margin: 0 0 16px; color: var(--muted); font-size: .96rem; max-width: 62ch; }
 
-  footer { margin-top: 64px; border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--muted); font-size: .85rem; }
+  footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 28px 0 44px; color: var(--muted); font-size: .84rem; }
   footer p { margin: 0 0 6px; max-width: 70ch; }
 
   @media (max-width: 680px) {
     ol.steps, dl.feat { grid-template-columns: 1fr; }
-    ol.steps { gap: 20px; }
-    ol.steps li { flex-direction: row; align-items: flex-start; gap: 14px; }
-    ol.steps .n { margin: 2px 0 0; flex: none; }
-    nav { gap: 16px; }
-    .tool { padding: 16px; }
+    .hero { padding-top: 32px; }
+    .tool { padding: 18px 16px; border-radius: 22px; }
+    nav a { padding: 8px 10px; }
+    .acts { max-width: none; flex: 1 1 100%; justify-content: flex-start; }
+    .acts .one { flex: 1 1 auto; }
   }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
@@ -147,8 +203,8 @@
 <header>
   <div class="wrap">
     <a class="brand" href="#">
-      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-        <rect width="32" height="32" rx="8" fill="#0f172a"/>
+      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="#0f172a"/>
         <g fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="M15 7.4v11m0 0-5-5m5 5 5-5M8 23.4h14" stroke="#25f4ee"/>
           <path d="M17 8.6v11m0 0-5-5m5 5 5-5M10 24.6h14" stroke="#fe2c55"/>
@@ -166,33 +222,62 @@
 
 <main class="wrap">
   <section class="hero">
-    <h1>Unduh video TikTok tanpa watermark</h1>
-    <p class="lead">Video HD, foto, dan audio MP3. Tempel link, tunggu sebentar, lalu ketuk sekali untuk menyimpan semuanya ke galeri HP.</p>
+    <span class="chip"><i></i>Gratis &middot; Tanpa login &middot; Tanpa watermark</span>
+    <h1>Unduh video TikTok <span class="grad">tanpa watermark</span></h1>
+    <p class="lead">Video HD, foto, dan audio MP3. Tempel link, tunggu sebentar, lalu ketuk Unduh untuk membuka dan menyimpan filenya.</p>
 
     <div class="tool">
-      <p class="t" id="fieldsLabel">Link TikTok</p>
-      <div id="fields" role="group" aria-labelledby="fieldsLabel"></div>
-      <p class="hint">Satu link per kolom, maksimal 5. Link langsung diproses otomatis begitu ditempel. Ketuk × untuk menghapus satu kolom.</p>
+      <div class="search">
+        <div class="tool-head"><p class="t">Cari akun atau video</p><span class="newtag">Baru</span></div>
+        <div class="seg two" id="qSeg" role="radiogroup" aria-label="Jenis pencarian">
+          <button type="button" role="radio" aria-checked="true" class="on" data-m="user">Akun (@username)</button>
+          <button type="button" role="radio" aria-checked="false" data-m="kw">Kata kunci</button>
+        </div>
+        <div class="sbar">
+          <input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Username, mis. nasa" aria-label="Cari di TikTok">
+          <button class="go" id="qgo" type="button">Cari</button>
+        </div>
+        <p class="hint">Ketuk video dari hasil, linknya otomatis masuk ke kolom di bawah.</p>
+        <div id="results" hidden>
+          <div class="rhead">
+            <span id="rinfo" role="status" aria-live="polite"></span>
+            <span class="racts"><a class="pill" href="#linkSection">Ke kolom link</a><button class="pill" id="rclose" type="button">Tutup</button></span>
+          </div>
+          <div class="rgrid" id="rgrid"></div>
+          <button class="pill rmore" id="rmore" type="button" hidden>Muat lagi</button>
+        </div>
+      </div>
 
-      <select id="fmt" aria-label="Format unduhan">
+      <div class="tool-head" id="linkSection">
+        <p class="t" id="fieldsLabel">Tempel link TikTok</p>
+        <span class="count" id="count"></span>
+      </div>
+      <div id="fields" role="group" aria-labelledby="fieldsLabel"></div>
+      <p class="hint">Satu link per kolom, maksimal 5. Diproses otomatis begitu ditempel.</p>
+
+      <div class="seg" id="fmtSeg" role="radiogroup" aria-label="Format unduhan">
+        <button type="button" role="radio" aria-checked="true" class="on" data-v="hd">Video HD</button>
+        <button type="button" role="radio" aria-checked="false" data-v="sd">Video biasa</button>
+        <button type="button" role="radio" aria-checked="false" data-v="audio">Audio MP3</button>
+      </div>
+      <select id="fmt" hidden aria-hidden="true">
         <option value="hd">Video HD</option>
         <option value="sd">Video biasa</option>
         <option value="audio">Audio MP3 saja</option>
       </select>
-      <div class="meta-row">
+
+      <div class="tools-row">
         <div class="left">
-          <button class="linkbtn" id="paste" type="button">Tempel dari clipboard</button>
-          <button class="linkbtn danger" id="clearAll" type="button" disabled>Hapus semua</button>
+          <button class="pill" id="paste" type="button">Tempel dari clipboard</button>
+          <button class="pill danger" id="clearAll" type="button" disabled>Hapus semua</button>
         </div>
-        <span class="count" id="count"></span>
+        <label class="snd"><input type="checkbox" id="snd" checked> Suara</label>
       </div>
-      <label class="snd"><input type="checkbox" id="snd" checked> Suara pemberitahuan</label>
 
       <p id="status" role="status" aria-live="polite"></p>
       <div class="bar" id="barWrap" hidden><i id="bar"></i></div>
 
       <section id="panel" hidden>
-        <button class="save" id="saveBtn" type="button" disabled>Menyiapkan…</button>
         <ul class="list" id="list"></ul>
       </section>
     </div>
@@ -203,26 +288,27 @@
     <ol class="steps">
       <li><span class="n">1</span><div><strong>Salin link</strong><br><span class="d">Di TikTok, ketuk Bagikan lalu Salin tautan.</span></div></li>
       <li><span class="n">2</span><div><strong>Tempel di kolom</strong><br><span class="d">Link langsung diproses otomatis, tidak perlu menekan tombol apa pun.</span></div></li>
-      <li><span class="n">3</span><div><strong>Simpan ke galeri</strong><br><span class="d">Setelah tombol berubah hijau, ketuk sekali untuk menyimpan semuanya.</span></div></li>
+      <li><span class="n">3</span><div><strong>Ketuk Unduh</strong><br><span class="d">Setelah link siap, ketuk Unduh. File terbuka di tab baru, lalu simpan dari sana.</span></div></li>
     </ol>
   </section>
 
   <section class="block">
     <h2>Kenapa Snaptok</h2>
     <dl class="feat">
-      <div><dt>Tanpa watermark</dt><dd>Video diambil dalam versi bersih, dengan kualitas HD jika tersedia.</dd></div>
-      <div><dt>Unduh massal</dt><dd>Isi sampai 5 kolom sekaligus dan simpan semua hasilnya ke galeri dengan satu ketukan.</dd></div>
-      <div><dt>Video, foto, dan audio</dt><dd>Postingan slideshow diunduh per foto, dan musiknya bisa diambil sebagai MP3.</dd></div>
-      <div><dt>Gratis dan tanpa login</dt><dd>Tidak perlu daftar atau memasang aplikasi. Cukup buka dari browser HP atau komputer.</dd></div>
+      <div><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg></span><dt>Tanpa watermark</dt><dd>Video diambil dalam versi bersih, dengan kualitas HD jika tersedia.</dd></div>
+      <div><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><dt>Unduh massal</dt><dd>Isi sampai 5 kolom sekaligus. Tiap link punya tombol unduhnya sendiri.</dd></div>
+      <div><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg></span><dt>Video, foto, dan audio</dt><dd>Postingan slideshow diunduh per foto, dan musiknya bisa diambil sebagai MP3.</dd></div>
+      <div><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 017.6-1.7"/></svg></span><dt>Gratis dan tanpa login</dt><dd>Tidak perlu daftar atau memasang aplikasi. Cukup buka dari browser HP atau komputer.</dd></div>
     </dl>
   </section>
 
   <section class="block" id="faq">
     <h2>Tanya jawab</h2>
     <details><summary>Apakah gratis?</summary><p>Ya, gratis dan tanpa batas akun. Kecepatan proses mengikuti batas layanan data yang dipakai, jadi link diproses satu per satu dengan jeda singkat.</p></details>
-    <details><summary>Berapa link yang bisa diproses sekaligus?</summary><p>Maksimal 5 link per proses, sesuai jumlah kolom. Semua file ditampung di memori browser sebelum disimpan, jadi jumlahnya dibatasi agar HP tetap lancar.</p></details>
-    <details><summary>Bagaimana menghapus link?</summary><p>Ketuk tombol × di sebelah kolom untuk menghapus satu link, atau ketuk Hapus semua untuk mengosongkan semua kolom sekaligus.</p></details>
-    <details><summary>Bagaimana agar video masuk ke galeri?</summary><p>Tempel link, tunggu tombol berubah hijau, lalu ketuk Simpan ke galeri. Video tersimpan sebagai file MP4 di folder Download dan biasanya muncul di galeri. Jika Chrome bertanya soal unduhan berganda, pilih Izinkan lalu ketuk tombolnya sekali lagi.</p></details>
+    <details><summary>Berapa link yang bisa diproses sekaligus?</summary><p>Maksimal 5 link per proses, sesuai jumlah kolom.</p></details>
+    <details><summary>Bagaimana cara mencari akun atau video?</summary><p>Di bagian Cari, pilih Akun lalu ketik username (tanpa @), atau pilih Kata kunci untuk mencari video. Ketuk video yang kamu mau, linknya otomatis masuk ke kolom link. Pencarian akun memakai username persis, bukan nama tampilan.</p></details>
+    <details><summary>Bagaimana menghapus link?</summary><p>Ketuk tombol &times; di sebelah kolom untuk menghapus satu link, atau ketuk Hapus semua untuk mengosongkan semua kolom sekaligus.</p></details>
+    <details><summary>Bagaimana agar video masuk ke galeri?</summary><p>Ketuk Unduh. Video terbuka di tab baru. Ketuk titik tiga di pemutar lalu pilih Download, atau tekan lama pada videonya lalu pilih simpan. Foto dan MP3 disimpan dengan cara yang sama.</p></details>
     <details><summary>Video privat bisa diunduh?</summary><p>Tidak. Hanya video dan foto yang bersifat publik yang bisa diproses.</p></details>
   </section>
 </main>
@@ -246,11 +332,11 @@
   const safe = (s) => String(s || "tiktok").replace(/[^\w\-]+/g, "_").slice(0, 40);
 
   const fmtSel = $("fmt"), statusEl = $("status"), bar = $("bar"), barWrap = $("barWrap");
-  const panel = $("panel"), listEl = $("list"), saveBtn = $("saveBtn"), fieldsEl = $("fields"), clearAllBtn = $("clearAll");
+  const panel = $("panel"), listEl = $("list"), fieldsEl = $("fields"), clearAllBtn = $("clearAll");
 
-  let items = [];          // {url, data, state: 'wait'|'busy'|'ok'|'err', msg, li, info, btn, thumb}
-  const blobs = new Map(); // url file -> {state: 'loading'|'ok'|'err', got, total, blob}
-  let saving = false, savedOnce = false, holdMsg = "", pumping = false, timer = null;
+  let items = [];          // {url, data, state: 'wait'|'busy'|'ok'|'err', msg, li, info, acts, btn, thumb, sig}
+  const announced = new Set();
+  let holdMsg = "", pumping = false, timer = null;
 
   function setStatus(msg, err) { statusEl.textContent = msg || ""; statusEl.className = err ? "error" : ""; }
   function setBar(p) { barWrap.hidden = p == null; if (p != null) bar.style.width = Math.round(p * 100) + "%"; }
@@ -341,61 +427,6 @@
     return out;
   }
 
-  // ---------- unduh file ----------
-  function saveBlob(blob, name) {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 8000);
-  }
-  async function getBlob(url, onProgress) {
-    const r = await fetch(url);
-    if (!r.ok) throw new Error("http " + r.status);
-    const total = +r.headers.get("content-length") || 0;
-    const type = r.headers.get("content-type") || "";
-    let blob;
-    if (r.body && r.body.getReader) {
-      const reader = r.body.getReader(); const chunks = []; let got = 0;
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        chunks.push(value); got += value.length;
-        onProgress(got, total);
-      }
-      blob = new Blob(chunks, { type });
-    } else blob = await r.blob();
-    if (blob.size < 1000 || (blob.size < 50000 && /text|json|html/i.test(blob.type))) throw new Error("bukan file media");
-    return blob;
-  }
-
-  // antrean unduhan di latar belakang (maks. 3 sekaligus)
-  const queue = []; let active = 0;
-  function runQ() {
-    while (active < 3 && queue.length) {
-      const fn = queue.shift(); active++;
-      fn().finally(() => { active--; runQ(); });
-    }
-  }
-  function prefetchItem(it) {
-    const idx = items.indexOf(it); if (idx < 0) return;
-    filesFor(it, idx, fmtSel.value).forEach((f) => {
-      if (blobs.has(f.url)) return;
-      const rec = { state: "loading", got: 0, total: 0, blob: null };
-      blobs.set(f.url, rec);
-      queue.push(async () => {
-        try { rec.blob = await getBlob(f.url, (g, t) => { rec.got = g; rec.total = t; refresh(); }); rec.state = "ok"; }
-        catch (e) { rec.state = "err"; }
-        refresh();
-      });
-    });
-    runQ();
-  }
-  function pruneBlobs() {
-    const keep = new Set();
-    items.forEach((it, i) => { if (it.state === "ok") filesFor(it, i, fmtSel.value).forEach((f) => keep.add(f.url)); });
-    [...blobs.keys()].forEach((k) => { if (!keep.has(k)) blobs.delete(k); });
-  }
-
   // ---------- suara ----------
   function speak(text) {
     const on = $("snd");
@@ -409,22 +440,24 @@
       speechSynthesis.speak(u);
     } catch (e) {}
   }
+  let primed = false;
   function primeSpeech() {
-    if (!("speechSynthesis" in window)) return;
+    if (primed || !("speechSynthesis" in window)) return;
+    primed = true;
     try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
   }
+  document.addEventListener("pointerdown", primeSpeech, { once: true });
+  document.addEventListener("keydown", primeSpeech, { once: true });
 
   // ---------- daftar ----------
   function makeItem(url) {
     const li = document.createElement("li");
     const info = document.createElement("div"); info.className = "info";
     info.append(document.createElement("strong"), document.createElement("small"));
-    const btn = document.createElement("button"); btn.className = "one"; btn.type = "button";
+    const acts = document.createElement("div"); acts.className = "acts";
     const thumb = document.createElement("img"); thumb.className = "thumb"; thumb.alt = ""; thumb.hidden = true;
-    li.append(thumb, info, btn);
-    const item = { url, data: null, state: "wait", msg: "", li, info, btn, thumb };
-    btn.addEventListener("click", () => saveItem(item));
-    return item;
+    li.append(thumb, info, acts);
+    return { url, data: null, state: "wait", msg: "", li, info, acts, thumb, sig: "" };
   }
 
   function title(item) {
@@ -432,88 +465,59 @@
     return d ? (d.title || "(tanpa judul)") : item.url.replace(/^https?:\/\/(www\.)?/, "");
   }
 
-  function itemInfo(it, idx) {
-    if (it.state === "wait") return { t: "Menunggu antrean…", c: "", ready: false, loading: true };
-    if (it.state === "busy") return { t: "Mengambil data…", c: "", ready: false, loading: true };
-    if (it.state === "err") return { t: it.msg || "Gagal", c: "bad", ready: false, loading: false };
-    const files = filesFor(it, idx, fmtSel.value);
-    if (!files.length) return { t: "Tidak ada file untuk format ini", c: "bad", ready: false, loading: false };
-    const recs = files.map((f) => blobs.get(f.url));
-    if (recs.some((r) => !r || r.state === "loading")) {
-      const p = recs.reduce((s, r) => s + (r && r.total ? Math.min(r.got / r.total, 1) : 0), 0) / recs.length;
-      return { t: "Menyiapkan… " + Math.round(p * 100) + "%", c: "", ready: false, loading: true };
+  function setActions(it, files) {
+    const sig = it.state + "|" + fmtSel.value + "|" + files.map((f) => f.url).join(",");
+    if (sig === it.sig) return;
+    it.sig = sig;
+    it.acts.replaceChildren();
+    if (it.state === "err") {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "one alt"; b.textContent = "Coba lagi";
+      b.addEventListener("click", () => { it.state = "wait"; it.msg = ""; refresh(); pump(); });
+      it.acts.append(b);
+    } else if (it.state === "ok") {
+      files.forEach((f, k) => {
+        const a = document.createElement("a");
+        a.className = "one dl"; a.href = f.url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.download = f.name;
+        a.textContent = fmtSel.value === "audio" ? "Unduh MP3" : files.length > 1 ? "Foto " + (k + 1) : "Unduh";
+        it.acts.append(a);
+      });
     }
-    const errN = recs.filter((r) => r.state === "err").length;
-    if (errN === files.length) return { t: "Gagal mengunduh file", c: "bad", ready: false, loading: false };
-    if (errN) return { t: "Sebagian foto gagal", c: "bad", ready: true, loading: false };
-    return { t: "Siap disimpan", c: "ok", ready: true, loading: false };
-  }
-
-  function prepFrac() {
-    if (!items.length) return 1;
-    let s = 0;
-    items.forEach((it, i) => {
-      if (it.state === "wait") return;
-      if (it.state === "busy") { s += 0.05; return; }
-      if (it.state === "err") { s += 1; return; }
-      const files = filesFor(it, i, fmtSel.value);
-      if (!files.length) { s += 1; return; }
-      let f = 0;
-      files.forEach((x) => { const r = blobs.get(x.url); f += !r ? 0 : r.state !== "loading" ? 1 : (r.total ? Math.min(r.got / r.total, 1) : 0); });
-      s += 0.1 + 0.9 * (f / files.length);
-    });
-    return s / items.length;
   }
 
   function refresh() {
-    let readyFiles = 0, readyItems = 0, preparing = 0, failed = 0;
+    let ready = 0, preparing = 0, failed = 0, done = 0;
+    const freshUrls = [];
     items.forEach((it, i) => {
-      const inf = itemInfo(it, i);
+      let t = "", c = "", files = [];
+      if (it.state === "wait") { t = "Menunggu antrean…"; preparing++; }
+      else if (it.state === "busy") { t = "Mengambil data…"; preparing++; done += 0.5; }
+      else if (it.state === "err") { t = it.msg || "Gagal"; c = "bad"; failed++; done++; }
+      else {
+        done++;
+        files = filesFor(it, i, fmtSel.value);
+        if (!files.length) { t = "Tidak ada file untuk format ini"; c = "bad"; failed++; }
+        else { t = "Siap diunduh"; c = "ok"; ready++; if (!announced.has(it.url)) freshUrls.push(it.url); }
+      }
       it.info.querySelector("strong").textContent = title(it);
-      const s = it.info.querySelector("small"); s.className = inf.c; s.textContent = inf.t;
-      it.btn.textContent = it.state === "err" ? "Coba lagi" : "Simpan";
-      it.btn.disabled = saving || !(it.state === "err" || inf.ready);
+      const s = it.info.querySelector("small"); s.className = c; s.textContent = t;
       if (it.data && it.thumb.hidden) {
-        const c = it.data.cover || it.data.origin_cover;
-        if (c) { it.thumb.src = abs(c); it.thumb.hidden = false; }
+        const cv = it.data.cover || it.data.origin_cover;
+        if (cv) { it.thumb.src = abs(cv); it.thumb.hidden = false; }
       }
-      it.info.querySelectorAll(".sv").forEach((n) => n.remove());
-      if (it.state === "ok") {
-        const files = filesFor(it, i, fmtSel.value);
-        files.forEach((f, k) => {
-          const r = blobs.get(f.url);
-          if (r && r.state === "err") {
-            const a = document.createElement("a");
-            a.className = "sv"; a.href = f.url; a.target = "_blank"; a.rel = "noopener";
-            a.textContent = files.length > 1 ? "Buka foto " + (k + 1) : "Buka & simpan manual";
-            it.info.append(a);
-          }
-          if (r && r.state === "ok") readyFiles++;
-        });
-      }
-      if (inf.loading) preparing++;
-      if (inf.ready) readyItems++;
-      if (inf.c === "bad") failed++;
+      setActions(it, files);
     });
 
     panel.hidden = items.length === 0;
-    if (saving) return;
-
-    saveBtn.disabled = readyFiles === 0;
-    saveBtn.classList.toggle("ready", readyFiles > 0);
-    saveBtn.textContent = readyFiles === 0 ? "Menyiapkan…"
-      : preparing ? "Simpan " + readyFiles + " file yang sudah siap"
-      : savedOnce ? "Simpan lagi (" + readyFiles + " file)"
-      : "Simpan " + readyFiles + " file ke galeri";
-
     if (!items.length) { setBar(null); setStatus(holdMsg, !!holdMsg); return; }
     if (preparing) {
-      setBar(prepFrac());
-      setStatus("Menyiapkan " + (items.length - preparing) + " dari " + items.length + " link…");
+      setBar(done / items.length);
+      setStatus("Menyiapkan " + Math.floor(done) + " dari " + items.length + " link…");
     } else {
       setBar(null);
       if (holdMsg) setStatus(holdMsg);
-      else setStatus(readyItems + " dari " + items.length + " link siap." + (failed ? " " + failed + " gagal, cek link-nya." : "") + (readyItems ? " Ketuk tombol hijau untuk menyimpan ke galeri." : ""), readyItems === 0);
+      else setStatus(ready + " dari " + items.length + " link siap." + (failed ? " " + failed + " gagal, cek link-nya." : "") + (ready ? " Ketuk Unduh untuk membuka filenya." : ""), ready === 0);
+      if (freshUrls.length) { freshUrls.forEach((u) => announced.add(u)); speak("Tautan siap diunduh"); }
     }
   }
 
@@ -521,14 +525,15 @@
   function sync() {
     // satu link per kolom (link pertama di kolom itu)
     const urls = [...new Set(inputs.flatMap((inp) => parseLinks(inp.value).slice(0, 1)))];
-    $("count").textContent = urls.length ? urls.length + " link terdeteksi" : "";
+    $("count").textContent = urls.length ? urls.length + "/" + SLOTS + " link" : "";
     const old = new Map(items.map((it) => [it.url, it]));
     items.forEach((it) => { if (!urls.includes(it.url)) it.li.remove(); });
     items = urls.map((u) => old.get(u) || makeItem(u));
     items.forEach((it) => listEl.append(it.li));
-    holdMsg = ""; savedOnce = false;
+    holdMsg = "";
     updateX();
-    pruneBlobs(); refresh(); pump();
+    markSelected();
+    refresh(); pump();
   }
 
   async function pump() {
@@ -542,7 +547,6 @@
         try {
           it.data = await lookup(it.url);
           it.state = "ok";
-          if (items.includes(it)) prefetchItem(it);
         } catch (e) {
           it.state = "err"; it.msg = e instanceof TypeError ? "Gagal terhubung" : e.message;
         }
@@ -551,6 +555,111 @@
       }
     } finally { pumping = false; }
   }
+
+  // ---------- pencarian akun / video ----------
+  const sIn = $("q"), sGo = $("qgo"), sRes = $("results"), sGrid = $("rgrid"), sMore = $("rmore"), sInfo = $("rinfo"), sClose = $("rclose");
+  const sSeg = [...document.querySelectorAll("#qSeg button")];
+  const PAGE = 12;
+  let sMode = "user", sQ = "", sCursor = "0", sHas = false, sBusy = false, sMsg = "", sFull = false;
+  const sSeen = new Set();
+
+  async function tw(path, params) {
+    for (let i = 0; i < 3; i++) {
+      const res = await fetch(HOST + "/api/" + path, { method: "POST", body: new URLSearchParams(params) });
+      if (!res.ok) throw new Error("Server sibuk (" + res.status + ")");
+      const j = await res.json();
+      if (j.code === 0 && j.data) return j.data;
+      if (/limit/i.test(j.msg || "") && i < 2) { await sleep(2500); continue; }
+      throw new Error(j.msg || "Tidak ada hasil");
+    }
+  }
+
+  function rinfoUpdate() {
+    const n = inputs.filter((i) => parseLinks(i.value).length).length;
+    const txt = sMsg || (sFull ? "Kolom penuh (" + SLOTS + "/" + SLOTS + "). Hapus salah satu dulu." : "Dipilih " + n + "/" + SLOTS + " \u00b7 ketuk video untuk memilih");
+    sInfo.textContent = sBusy ? "Mencari…" : txt;
+    sInfo.className = !sBusy && (sMsg || sFull) ? "err" : "";
+  }
+
+  function markSelected() {
+    sFull = false;
+    const cur = new Set(inputs.map((i) => parseLinks(i.value)[0]).filter(Boolean));
+    sGrid.querySelectorAll(".rc").forEach((c) => c.setAttribute("aria-pressed", cur.has(c.dataset.url) ? "true" : "false"));
+    rinfoUpdate();
+  }
+
+  function toggleLink(url) {
+    const at = inputs.findIndex((i) => parseLinks(i.value)[0] === url);
+    if (at >= 0) inputs[at].value = "";
+    else {
+      const e = inputs.findIndex((i) => !i.value.trim());
+      if (e < 0) { sFull = true; rinfoUpdate(); return; }
+      inputs[e].value = url;
+    }
+    updateX(); sync();
+  }
+
+  function addCard(v) {
+    const id = v.video_id || v.id;
+    const au = (v.author && v.author.unique_id) || (sMode === "user" ? sQ : "");
+    if (!id || !au) return;
+    const url = "https://www.tiktok.com/@" + au + "/video/" + id;
+    if (sSeen.has(url)) return;
+    sSeen.add(url);
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "rc"; b.dataset.url = url; b.setAttribute("aria-pressed", "false");
+    const cv = document.createElement("span"); cv.className = "cv";
+    const src = abs(v.cover || v.origin_cover || "");
+    if (src) { const img = document.createElement("img"); img.alt = ""; img.loading = "lazy"; img.src = src; cv.append(img); }
+    if (v.duration) {
+      const d = document.createElement("span"); d.className = "dur";
+      d.textContent = Math.floor(v.duration / 60) + ":" + String(Math.floor(v.duration % 60)).padStart(2, "0");
+      cv.append(d);
+    }
+    const tick = document.createElement("span"); tick.className = "tick"; tick.textContent = "\u2713";
+    cv.append(tick);
+    const meta = document.createElement("span"); meta.className = "meta";
+    const ti = document.createElement("span"); ti.className = "ti"; ti.textContent = v.title || "(tanpa judul)";
+    const aue = document.createElement("span"); aue.className = "au"; aue.textContent = "@" + au;
+    meta.append(ti, aue);
+    b.append(cv, meta);
+    b.addEventListener("click", () => toggleLink(url));
+    sGrid.append(b);
+  }
+
+  async function runSearch(more) {
+    if (sBusy) return;
+    if (!more) {
+      const raw = sIn.value.trim().replace(/^@+/, "");
+      if (!raw) { sIn.focus(); return; }
+      sQ = raw; sCursor = "0"; sHas = false; sSeen.clear(); sGrid.replaceChildren();
+    }
+    sBusy = true; sMsg = ""; sRes.hidden = false; sGo.disabled = true; sMore.hidden = true; rinfoUpdate();
+    try {
+      const d = sMode === "user"
+        ? await tw("user/posts", { unique_id: "@" + sQ, count: PAGE, cursor: sCursor, hd: 1 })
+        : await tw("feed/search", { keywords: sQ, count: PAGE, cursor: sCursor, hd: 1 });
+      const vids = Array.isArray(d.videos) ? d.videos : [];
+      vids.forEach(addCard);
+      sCursor = String(d.cursor != null ? d.cursor : (+sCursor + vids.length));
+      sHas = !!d.hasMore && vids.length > 0;
+      if (!sGrid.children.length) sMsg = sMode === "user" ? "Akun tidak ditemukan atau tidak punya video publik." : "Tidak ada video untuk kata kunci ini.";
+    } catch (e) {
+      sMsg = e instanceof TypeError ? "Gagal terhubung. Cek internet lalu coba lagi." : (e.message || "Gagal mencari");
+    } finally {
+      sBusy = false; sGo.disabled = false; sMore.hidden = !sHas; markSelected();
+    }
+  }
+
+  sSeg.forEach((b) => b.addEventListener("click", () => {
+    sMode = b.dataset.m;
+    sSeg.forEach((x) => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", on ? "true" : "false"); });
+    sIn.placeholder = sMode === "user" ? "Username, mis. nasa" : "Kata kunci, mis. resep nasi goreng";
+  }));
+  sGo.addEventListener("click", () => runSearch(false));
+  sIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); runSearch(false); } });
+  sMore.addEventListener("click", () => runSearch(true));
+  sClose.addEventListener("click", () => { sRes.hidden = true; });
 
   $("paste").addEventListener("click", async () => {
     try {
@@ -565,53 +674,14 @@
     } catch (e) { setStatus("Browser tidak mengizinkan akses clipboard. Tempel manual di kolom.", true); }
   });
 
-  fmtSel.addEventListener("change", () => {
-    holdMsg = ""; savedOnce = false;
-    pruneBlobs();
-    items.forEach((it) => { if (it.state === "ok") prefetchItem(it); });
-    refresh();
-  });
+  const segBtns = [...document.querySelectorAll("#fmtSeg button")];
+  segBtns.forEach((b) => b.addEventListener("click", () => {
+    fmtSel.value = b.dataset.v;
+    segBtns.forEach((x) => { const on = x === b; x.setAttribute("aria-checked", on ? "true" : "false"); x.classList.toggle("on", on); });
+    fmtSel.dispatchEvent(new Event("change"));
+  }));
 
-  // ---------- simpan ke galeri ----------
-  function collectReady(only) {
-    const out = [];
-    items.forEach((it, i) => {
-      if (only && it !== only) return;
-      if (it.state !== "ok") return;
-      filesFor(it, i, fmtSel.value).forEach((f) => {
-        const r = blobs.get(f.url);
-        if (r && r.state === "ok") out.push({ name: f.name, blob: r.blob });
-      });
-    });
-    return out;
-  }
-
-  async function saveList(list, label) {
-    saving = true; refresh();
-    saveBtn.disabled = true;
-    for (let k = 0; k < list.length; k++) {
-      if (label) saveBtn.textContent = "Menyimpan " + (k + 1) + " dari " + list.length + "…";
-      saveBlob(list[k].blob, list[k].name);
-      await sleep(700);
-    }
-    saving = false; savedOnce = true;
-    holdMsg = "Selesai menyimpan " + list.length + " file. Cek galeri atau folder Download. Jika Chrome bertanya unduhan berganda, pilih Izinkan lalu ketuk tombol sekali lagi.";
-    refresh();
-    speak("Tautan telah selesai diunduh");
-  }
-
-  saveBtn.addEventListener("click", () => {
-    primeSpeech();
-    const list = collectReady();
-    if (list.length) saveList(list, true);
-  });
-
-  function saveItem(it) {
-    primeSpeech();
-    if (it.state === "err") { it.state = "wait"; it.msg = ""; refresh(); pump(); return; }
-    const list = collectReady(it);
-    if (list.length) saveList(list, false);
-  }
+  fmtSel.addEventListener("change", () => { holdMsg = ""; refresh(); });
 })();
 </script>
 </body>
