@@ -160,6 +160,9 @@
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11m0 0-5-5m5 5 5-5M5 20h14'/%3E%3C/svg%3E") center / contain no-repeat;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11m0 0-5-5m5 5 5-5M5 20h14'/%3E%3C/svg%3E") center / contain no-repeat;
   }
+  .allrow { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .allrow .one { flex: 1 1 auto; padding: 14px 16px; }
+  .allrow .one:disabled { opacity: .55; cursor: progress; }
 
   section.block { padding: 64px 0 0; }
   h2 { font-size: clamp(1.45rem, 5vw, 1.9rem); line-height: 1.15; letter-spacing: -.03em; margin: 0 0 22px; font-weight: 800; }
@@ -277,6 +280,10 @@
       <div class="bar" id="barWrap" hidden><i id="bar"></i></div>
 
       <section id="panel" hidden>
+        <div class="allrow" id="allRow" hidden>
+          <button class="one dl" id="dlAll" type="button">Unduh semua (<span id="allN">0</span>)</button>
+          <button class="one alt" id="shAll" type="button" hidden>Simpan ke galeri (Bagikan)</button>
+        </div>
         <ul class="list" id="list"></ul>
       </section>
     </div>
@@ -287,7 +294,7 @@
     <ol class="steps">
       <li><span class="n">1</span><div><strong>Salin link</strong><br><span class="d">Di TikTok, ketuk Bagikan lalu Salin tautan.</span></div></li>
       <li><span class="n">2</span><div><strong>Tempel di kolom</strong><br><span class="d">Link langsung diproses otomatis, tidak perlu menekan tombol apa pun.</span></div></li>
-      <li><span class="n">3</span><div><strong>Ketuk Unduh</strong><br><span class="d">Setelah link siap, ketuk Unduh. File terbuka di tab baru, lalu simpan dari sana.</span></div></li>
+      <li><span class="n">3</span><div><strong>Ketuk Unduh</strong><br><span class="d">Ketuk Unduh per item, atau Unduh semua sekaligus. Simpan ke galeri lewat tombol Bagikan.</span></div></li>
     </ol>
   </section>
 
@@ -295,7 +302,7 @@
     <h2>Kenapa Snaptok</h2>
     <dl class="feat">
       <div><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg></span><dt>Tanpa watermark</dt><dd>Video diambil dalam versi bersih, dengan kualitas HD jika tersedia.</dd></div>
-      <div><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><dt>Unduh massal</dt><dd>Isi sampai 5 kolom sekaligus. Tiap link punya tombol unduhnya sendiri.</dd></div>
+      <div><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><dt>Unduh massal</dt><dd>Isi sampai 5 kolom sekaligus, lalu unduh semuanya dengan satu ketukan.</dd></div>
       <div><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg></span><dt>Video, foto, dan audio</dt><dd>Postingan slideshow diunduh per foto, dan musiknya bisa diambil sebagai MP3.</dd></div>
       <div><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 017.6-1.7"/></svg></span><dt>Gratis dan tanpa login</dt><dd>Tidak perlu daftar atau memasang aplikasi. Cukup buka dari browser HP atau komputer.</dd></div>
     </dl>
@@ -307,7 +314,7 @@
     <details><summary>Berapa link yang bisa diproses sekaligus?</summary><p>Maksimal 5 link per proses, sesuai jumlah kolom.</p></details>
     <details><summary>Bagaimana cara mencari akun atau video?</summary><p>Di bagian Cari, pilih Akun lalu ketik username (tanpa @), atau pilih Kata kunci untuk mencari video. Ketuk video yang kamu mau, linknya otomatis masuk ke kolom link. Pencarian akun memakai username persis, bukan nama tampilan.</p></details>
     <details><summary>Bagaimana menghapus link?</summary><p>Ketuk tombol &times; di sebelah kolom untuk menghapus satu link, atau ketuk Hapus semua untuk mengosongkan semua kolom sekaligus.</p></details>
-    <details><summary>Bagaimana agar video masuk ke galeri?</summary><p>Ketuk Unduh. Video terbuka di tab baru. Ketuk titik tiga di pemutar lalu pilih Download, atau tekan lama pada videonya lalu pilih simpan. Foto dan MP3 disimpan dengan cara yang sama.</p></details>
+    <details><summary>Bagaimana agar video masuk ke galeri?</summary><p>Ketuk Unduh semua. File masuk ke folder Download dan biasanya langsung muncul di Galeri. Jika Chrome menanyakan unduhan beberapa file, ketuk Izinkan. Kamu juga bisa ketuk Simpan ke galeri (Bagikan) lalu pilih Galeri atau Google Foto. Atau, ketuk Unduh per item, lalu di pemutar pilih titik tiga &gt; Download.</p></details>
     <details><summary>Video privat bisa diunduh?</summary><p>Tidak. Hanya video dan foto yang bersifat publik yang bisa diproses.</p></details>
   </section>
 </main>
@@ -363,10 +370,12 @@
 
   const fmtSel = $("fmt"), statusEl = $("status"), bar = $("bar"), barWrap = $("barWrap");
   const panel = $("panel"), listEl = $("list"), fieldsEl = $("fields"), clearAllBtn = $("clearAll");
+  const allRow = $("allRow"), dlAll = $("dlAll"), shAll = $("shAll");
 
   let items = [];
   const announced = new Set();
   let holdMsg = "", pumping = false, timer = null;
+  let prepared = [], preparedKey = "", working = false;
 
   function setStatus(msg, err) { statusEl.textContent = msg || ""; statusEl.className = err ? "error" : ""; }
   function setBar(p) { barWrap.hidden = p == null; if (p != null) bar.style.width = Math.round(p * 100) + "%"; }
@@ -535,7 +544,9 @@
       setActions(it, files);
     });
 
+    updateAll();
     panel.hidden = items.length === 0;
+    if (working) return;
     if (!items.length) { setBar(null); setStatus(holdMsg, !!holdMsg); return; }
     if (preparing) {
       setBar(done / items.length);
@@ -543,10 +554,73 @@
     } else {
       setBar(null);
       if (holdMsg) setStatus(holdMsg);
-      else setStatus(ready + " dari " + items.length + " link siap." + (failed ? " " + failed + " gagal, cek link-nya." : "") + (ready ? " Ketuk Unduh untuk membuka filenya." : ""), ready === 0);
+      else setStatus(ready + " dari " + items.length + " link siap." + (failed ? " " + failed + " gagal, cek link-nya." : "") + (ready ? " Ketuk Unduh atau Unduh semua." : ""), ready === 0);
       if (freshUrls.length) { freshUrls.forEach((u) => announced.add(u)); speak("Tautan siap diunduh"); }
     }
   }
+
+  // ---------- unduh semua ----------
+  const MIME = { mp4: "video/mp4", mp3: "audio/mpeg", jpg: "image/jpeg" };
+
+  function allFiles() {
+    const out = [];
+    items.forEach((it, i) => { if (it.state === "ok") out.push(...filesFor(it, i, fmtSel.value)); });
+    return out;
+  }
+
+  function updateAll() {
+    const files = allFiles();
+    allRow.hidden = files.length === 0;
+    $("allN").textContent = files.length;
+    dlAll.disabled = working;
+    if (!working) {
+      const key = files.map((f) => f.url).join(",");
+      if (key !== preparedKey) { prepared = []; shAll.hidden = true; }
+    }
+  }
+
+  function saveFile(file) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(file);
+    a.download = file.name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+
+  dlAll.addEventListener("click", async () => {
+    if (working) return;
+    const files = allFiles(); if (!files.length) return;
+    working = true; dlAll.disabled = true; shAll.hidden = true; prepared = [];
+    preparedKey = files.map((f) => f.url).join(",");
+    let failed = 0;
+    for (let k = 0; k < files.length; k++) {
+      const f = files[k];
+      setBar(k / files.length);
+      setStatus("Mengunduh " + (k + 1) + " dari " + files.length + "…");
+      try {
+        const res = await fetch(f.url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const blob = await res.blob();
+        const ext = f.name.split(".").pop();
+        const file = new File([blob], f.name, { type: MIME[ext] || blob.type });
+        prepared.push(file);
+        saveFile(file);
+        await sleep(600);
+      } catch (e) { failed++; }
+    }
+    working = false; dlAll.disabled = false; setBar(null);
+    if (failed) {
+      setStatus(failed + " file gagal diambil langsung (ditolak server). Pakai tombol Unduh per item untuk yang gagal.", true);
+    } else {
+      setStatus(prepared.length + " file diunduh ke folder Download. Cek Galeri. Jika Chrome minta izin unduhan ganda, pilih Izinkan.");
+    }
+    if (prepared.length && navigator.canShare && navigator.canShare({ files: prepared })) shAll.hidden = false;
+  });
+
+  shAll.addEventListener("click", () => {
+    if (!prepared.length) return;
+    navigator.share({ files: prepared }).catch(() => {});
+  });
 
   // ---------- proses otomatis ----------
   function sync() {
