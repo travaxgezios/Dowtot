@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Snaptok - Unduh video TikTok tanpa watermark</title>
-<meta name="description" content="Unduh video, foto, dan audio TikTok tanpa watermark. Mendukung unduh massal langsung ke galeri. Gratis, tanpa login.">
+<meta name="description" content="Unduh video, foto, dan audio TikTok tanpa watermark. Tempel link, diproses otomatis, simpan ke galeri sekali ketuk. Gratis, tanpa login.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230f172a%22/><path d=%22M16 8v11m0 0-5-5m5 5 5-5M9 24h14%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,19 +28,16 @@
   a { color: inherit; }
   .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
 
-  /* header */
   header .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; letter-spacing: -.02em; text-decoration: none; }
   nav { display: flex; gap: 22px; font-size: .95rem; font-weight: 500; }
   nav a { color: var(--muted); text-decoration: none; }
   nav a:hover { color: var(--ink); }
 
-  /* hero */
   .hero { text-align: center; padding: 36px 0 28px; }
   h1 { font-size: clamp(2rem, 7vw, 3.3rem); line-height: 1.08; font-weight: 800; letter-spacing: -.035em; margin: 0 auto 14px; max-width: 18ch; }
   .lead { color: var(--muted); font-size: 1.05rem; margin: 0 auto; max-width: 52ch; }
 
-  /* alat unduh */
   .tool { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px; margin: 30px auto 0; text-align: left; box-shadow: var(--shadow); }
   .tool label.t { display: block; font-weight: 700; margin-bottom: 8px; }
   textarea {
@@ -50,24 +47,17 @@
   textarea::placeholder { color: var(--muted); opacity: .8; }
   textarea:focus { background: var(--surface); }
   .hint { margin: 8px 0 0; font-size: .85rem; color: var(--muted); }
-  .controls { display: grid; grid-template-columns: 200px 1fr; gap: 12px; margin-top: 14px; }
   select {
+    display: block; width: 100%; margin-top: 14px;
     font: inherit; font-weight: 600; padding: 14px 14px; color: var(--ink); background: var(--surface);
-    border: 1px solid var(--line); border-radius: 12px; width: 100%;
+    border: 1px solid var(--line); border-radius: 12px;
   }
-  .go {
-    font: inherit; font-weight: 700; font-size: 1.02rem; padding: 14px 24px; color: #fff; background: var(--ink);
-    border: 0; border-radius: 12px; cursor: pointer; transition: background .15s ease, transform .1s ease;
-  }
-  @media (prefers-color-scheme: dark) { .go { background: #fff; color: #0b1220; } }
-  .go:hover { background: #1e293b; }
-  @media (prefers-color-scheme: dark) { .go:hover { background: #dbe5f5; } }
-  .go:active { transform: translateY(1px); }
-  .go:disabled { opacity: .55; cursor: progress; }
   .meta-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
   .linkbtn { font: inherit; font-size: .9rem; font-weight: 600; color: var(--focus); background: none; border: 0; padding: 0; cursor: pointer; }
   .linkbtn:hover { text-decoration: underline; text-underline-offset: 3px; }
   .count { color: var(--muted); font-size: .88rem; }
+  .snd { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; color: var(--muted); cursor: pointer; }
+  .snd input { width: 16px; height: 16px; accent-color: var(--ink); }
 
   button:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible {
     outline: 3px solid var(--focus); outline-offset: 2px;
@@ -79,15 +69,15 @@
   .bar { height: 8px; background: var(--soft); border-radius: 4px; overflow: hidden; margin-top: 10px; }
   .bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--cyan), var(--red)); transition: width .2s ease; border-radius: 4px; }
 
-  #panel { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
-  .bulk { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
-  .bulk button {
-    font: inherit; font-weight: 700; font-size: .95rem; padding: 13px 14px; cursor: pointer;
-    color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  #panel { margin-top: 18px; }
+  .save {
+    display: block; width: 100%; font: inherit; font-weight: 800; font-size: 1.05rem; padding: 16px 18px; cursor: pointer;
+    color: var(--surface); background: var(--ink); border: 0; border-radius: 12px; margin-bottom: 14px;
+    transition: background .15s ease;
   }
-  .bulk button:hover { border-color: var(--ink); }
-  .bulk button.main { background: var(--ink); color: var(--surface); border-color: var(--ink); }
-  .bulk button:disabled { opacity: .55; cursor: progress; }
+  .save.ready { background: var(--ok); color: #fff; }
+  @media (prefers-color-scheme: dark) { .save.ready { color: #06210f; } }
+  .save:disabled { opacity: .65; cursor: progress; }
 
   ul.list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
   ul.list li { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); background: var(--surface); }
@@ -100,17 +90,9 @@
   .info small.bad { color: var(--bad); font-weight: 600; }
   .one { font: inherit; font-size: .9rem; font-weight: 600; padding: 9px 16px; cursor: pointer; color: var(--ink); background: var(--soft); border: 0; border-radius: 10px; flex: none; }
   .one:hover { background: var(--line); }
-  .one:disabled { opacity: .5; cursor: progress; }
+  .one:disabled { opacity: .5; cursor: default; }
   .sv { display: inline-block; margin: 6px 14px 0 0; font-weight: 600; font-size: .88rem; color: var(--focus); text-underline-offset: 3px; }
-  #saveBox button.sv { width: 100%; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
-  #saveBox button.sv:disabled { opacity: .75; cursor: progress; }
-  #saveBox .sv { display: block; margin: 16px 0 0; padding: 15px 18px; text-decoration: none; text-align: center; color: #fff; background: var(--ok); border-radius: 12px; font-size: 1rem; }
-  @media (prefers-color-scheme: dark) { #saveBox .sv { color: #06210f; } }
 
-  .snd { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; color: var(--muted); cursor: pointer; }
-  .snd input { width: 16px; height: 16px; accent-color: var(--ink); }
-
-  /* bagian bawah */
   section.block { padding: 56px 0 0; }
   h2 { font-size: clamp(1.4rem, 4.5vw, 1.8rem); line-height: 1.2; letter-spacing: -.02em; margin: 0 0 22px; font-weight: 800; }
   ol.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
@@ -136,7 +118,6 @@
   footer p { margin: 0 0 6px; max-width: 70ch; }
 
   @media (max-width: 680px) {
-    .controls { grid-template-columns: 1fr; }
     ol.steps, dl.feat { grid-template-columns: 1fr; }
     ol.steps { gap: 20px; }
     ol.steps li { flex-direction: row; align-items: flex-start; gap: 14px; }
@@ -172,21 +153,18 @@
 <main class="wrap">
   <section class="hero">
     <h1>Unduh video TikTok tanpa watermark</h1>
-    <p class="lead">Video HD, foto, dan audio MP3. Tempel satu link atau puluhan sekaligus, lalu simpan semuanya ke galeri HP dengan sekali ketuk.</p>
+    <p class="lead">Video HD, foto, dan audio MP3. Tempel link, tunggu sebentar, lalu ketuk sekali untuk menyimpan semuanya ke galeri HP.</p>
 
     <div class="tool">
       <label class="t" for="links">Link TikTok</label>
       <textarea id="links" placeholder="https://www.tiktok.com/@akun/video/111...&#10;https://vt.tiktok.com/xxxx/&#10;https://www.tiktok.com/@akun/photo/222..."></textarea>
-      <p class="hint">Satu link per baris. Mendukung tiktok.com, vt.tiktok.com, dan vm.tiktok.com.</p>
+      <p class="hint">Satu link per baris. Link langsung diproses otomatis begitu ditempel.</p>
 
-      <div class="controls">
-        <select id="fmt" aria-label="Format unduhan">
-          <option value="hd">Video HD</option>
-          <option value="sd">Video biasa</option>
-          <option value="audio">Audio MP3 saja</option>
-        </select>
-        <button class="go" id="go" type="button">Ambil semua</button>
-      </div>
+      <select id="fmt" aria-label="Format unduhan">
+        <option value="hd">Video HD</option>
+        <option value="sd">Video biasa</option>
+        <option value="audio">Audio MP3 saja</option>
+      </select>
       <div class="meta-row">
         <button class="linkbtn" id="paste" type="button">Tempel dari clipboard</button>
         <label class="snd"><input type="checkbox" id="snd" checked> Suara pemberitahuan</label>
@@ -195,12 +173,9 @@
 
       <p id="status" role="status" aria-live="polite"></p>
       <div class="bar" id="barWrap" hidden><i id="bar"></i></div>
-      <div id="saveBox"></div>
 
       <section id="panel" hidden>
-        <div class="bulk">
-          <button class="main" id="seqBtn" type="button">Simpan semua ke galeri</button>
-        </div>
+        <button class="save" id="saveBtn" type="button" disabled>Menyiapkan…</button>
         <ul class="list" id="list"></ul>
       </section>
     </div>
@@ -210,8 +185,8 @@
     <h2>Cara pakai</h2>
     <ol class="steps">
       <li><span class="n">1</span><div><strong>Salin link</strong><br><span class="d">Di TikTok, ketuk Bagikan lalu Salin tautan.</span></div></li>
-      <li><span class="n">2</span><div><strong>Tempel dan pilih format</strong><br><span class="d">Tempel di kolom, satu link per baris, lalu tekan Ambil semua.</span></div></li>
-      <li><span class="n">3</span><div><strong>Simpan hasilnya</strong><br><span class="d">Ketuk Simpan semua ke galeri, atau pilih satu per satu lewat tombol Unduh.</span></div></li>
+      <li><span class="n">2</span><div><strong>Tempel di kolom</strong><br><span class="d">Link langsung diproses otomatis, tidak perlu menekan tombol apa pun.</span></div></li>
+      <li><span class="n">3</span><div><strong>Simpan ke galeri</strong><br><span class="d">Setelah tombol berubah hijau, ketuk sekali untuk menyimpan semuanya.</span></div></li>
     </ol>
   </section>
 
@@ -219,7 +194,7 @@
     <h2>Kenapa Snaptok</h2>
     <dl class="feat">
       <div><dt>Tanpa watermark</dt><dd>Video diambil dalam versi bersih, dengan kualitas HD jika tersedia.</dd></div>
-      <div><dt>Unduh massal</dt><dd>Proses banyak link dalam sekali jalan dan simpan semua hasilnya langsung ke galeri.</dd></div>
+      <div><dt>Unduh massal</dt><dd>Tempel banyak link sekaligus dan simpan semua hasilnya ke galeri dengan satu ketukan.</dd></div>
       <div><dt>Video, foto, dan audio</dt><dd>Postingan slideshow diunduh per foto, dan musiknya bisa diambil sebagai MP3.</dd></div>
       <div><dt>Gratis dan tanpa login</dt><dd>Tidak perlu daftar atau memasang aplikasi. Cukup buka dari browser HP atau komputer.</dd></div>
     </dl>
@@ -228,9 +203,8 @@
   <section class="block" id="faq">
     <h2>Tanya jawab</h2>
     <details><summary>Apakah gratis?</summary><p>Ya, gratis dan tanpa batas akun. Kecepatan proses mengikuti batas layanan data yang dipakai, jadi link diproses satu per satu dengan jeda singkat.</p></details>
-    <details><summary>Berapa link yang sebaiknya diproses sekaligus?</summary><p>Sekitar 20 sampai 30 link per proses. Semua file ditampung di memori browser sebelum disimpan, jadi jumlah yang terlalu besar bisa membuat HP lambat.</p></details>
-    <details><summary>Kenapa file belum tersimpan otomatis?</summary><p>Beberapa browser HP memblokir unduhan otomatis. Ketuk tombol hijau Simpan yang muncul setelah proses selesai, lalu cek folder Download atau menu Unduhan di browser.</p></details>
-    <details><summary>Bagaimana agar video masuk ke galeri?</summary><p>Tekan Simpan semua ke galeri, tunggu hingga siap, lalu ketuk tombol hijau. Video tersimpan sebagai file MP4 di folder Download dan biasanya muncul di galeri. Jika Chrome bertanya soal unduhan berganda, pilih Izinkan lalu ketuk tombol hijau sekali lagi.</p></details>
+    <details><summary>Berapa link yang sebaiknya diproses sekaligus?</summary><p>Sekitar 20 link per proses. Semua file ditampung di memori browser sebelum disimpan, jadi jumlah yang terlalu besar bisa membuat HP lambat.</p></details>
+    <details><summary>Bagaimana agar video masuk ke galeri?</summary><p>Tempel link, tunggu tombol berubah hijau, lalu ketuk Simpan ke galeri. Video tersimpan sebagai file MP4 di folder Download dan biasanya muncul di galeri. Jika Chrome bertanya soal unduhan berganda, pilih Izinkan lalu ketuk tombolnya sekali lagi.</p></details>
     <details><summary>Video privat bisa diunduh?</summary><p>Tidak. Hanya video dan foto yang bersifat publik yang bisa diproses.</p></details>
   </section>
 </main>
@@ -251,37 +225,25 @@
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const abs = (u) => (!u ? "" : /^https?:/i.test(u) ? u : HOST + (u.startsWith("/") ? "" : "/") + u);
   const safe = (s) => String(s || "tiktok").replace(/[^\w\-]+/g, "_").slice(0, 40);
+  const mb = (n) => (n / 1048576).toFixed(1) + " MB";
 
-  const ta = $("links"), go = $("go"), fmtSel = $("fmt");
-  const statusEl = $("status"), bar = $("bar"), barWrap = $("barWrap"), saveBox = $("saveBox");
-  const panel = $("panel"), listEl = $("list"), seqBtn = $("seqBtn");
+  const ta = $("links"), fmtSel = $("fmt"), statusEl = $("status"), bar = $("bar"), barWrap = $("barWrap");
+  const panel = $("panel"), listEl = $("list"), saveBtn = $("saveBtn");
 
-  let items = []; // {url, data, state: 'wait'|'busy'|'ok'|'err', msg, li, info, btn}
-  let busy = false;
+  let items = [];          // {url, data, state: 'wait'|'busy'|'ok'|'err', msg, li, info, btn, thumb}
+  const blobs = new Map(); // url file -> {state: 'loading'|'ok'|'err', got, total, blob}
+  let saving = false, savedOnce = false, holdMsg = "", pumping = false, timer = null;
 
   function setStatus(msg, err) { statusEl.textContent = msg || ""; statusEl.className = err ? "error" : ""; }
   function setBar(p) { barWrap.hidden = p == null; if (p != null) bar.style.width = Math.round(p * 100) + "%"; }
 
+  // ---------- link ----------
   function parseLinks(text) {
     const parts = text.replace(/(https?:\/\/)/gi, "\n$1").split(/\s+/);
-    const m = parts.filter((x) => /^https?:\/\/[^\s]*tiktok\.com/i.test(x));
+    const m = parts.filter((x) => /^https?:\/\/[^\s]*tiktok\.com\/[^\s]{5,}/i.test(x));
     return [...new Set(m.map((s) => s.replace(/[)\],.;]+$/, "")))];
   }
-  function updateCount() {
-    const n = parseLinks(ta.value).length;
-    $("count").textContent = n ? n + " link terdeteksi" : "";
-  }
-  ta.addEventListener("input", updateCount);
 
-  $("paste").addEventListener("click", async () => {
-    try {
-      const t = await navigator.clipboard.readText();
-      ta.value = (ta.value ? ta.value.trimEnd() + "\n" : "") + t.trim();
-      updateCount(); ta.focus();
-    } catch (e) { setStatus("Browser tidak mengizinkan akses clipboard. Tempel manual di kolom.", true); }
-  });
-
-  // ---------- ambil data ----------
   async function lookup(url) {
     for (let i = 0; i < 3; i++) {
       const res = await fetch(API + "?hd=1&url=" + encodeURIComponent(url));
@@ -301,7 +263,7 @@
     if (fmt === "audio") {
       if (music) out.push({ url: abs(music), name: id + ".mp3" });
     } else if (Array.isArray(d.images) && d.images.length) {
-      d.images.forEach((u, i) => out.push({ url: abs(u), name: id + "/foto_" + (i + 1) + ".jpg" }));
+      d.images.forEach((u, i) => out.push({ url: abs(u), name: id + "_foto" + (i + 1) + ".jpg" }));
     } else {
       const u = fmt === "hd" ? (d.hdplay || d.play) : (d.play || d.hdplay);
       if (u) out.push({ url: abs(u), name: id + ".mp4" });
@@ -309,65 +271,10 @@
     return out;
   }
 
-  function title(item) {
-    const d = item.data;
-    return d ? (d.title || "(tanpa judul)") : item.url.replace(/^https?:\/\/(www\.)?/, "");
-  }
-  function paint(item) {
-    item.info.querySelector("strong").textContent = title(item);
-    const s = item.info.querySelector("small");
-    s.className = item.state === "ok" ? "ok" : item.state === "err" ? "bad" : "";
-    s.textContent = { wait: "Menunggu…", busy: "Mengambil…", ok: "Siap", err: item.msg || "Gagal" }[item.state] || item.msg;
-    if (item.msg && item.state !== "err") s.textContent = item.msg;
-    item.btn.disabled = item.state !== "ok" || busy;
-    if (item.data && item.thumb.hidden) {
-      const c = item.data.cover || item.data.origin_cover;
-      if (c) { item.thumb.src = abs(c); item.thumb.hidden = false; }
-    }
-  }
-
-  function buildList(urls) {
-    listEl.replaceChildren();
-    items = urls.map((url, i) => {
-      const li = document.createElement("li");
-      const info = document.createElement("div"); info.className = "info";
-      info.append(document.createElement("strong"), document.createElement("small"));
-      const btn = document.createElement("button"); btn.className = "one"; btn.type = "button"; btn.textContent = "Unduh";
-      const thumb = document.createElement("img"); thumb.className = "thumb"; thumb.alt = ""; thumb.hidden = true;
-      li.append(thumb, info, btn); listEl.append(li);
-      const item = { url, data: null, state: "wait", msg: "", li, info, btn, thumb };
-      btn.addEventListener("click", () => downloadOne(item, i));
-      paint(item);
-      return item;
-    });
-  }
-
-  go.addEventListener("click", async () => {
-    const urls = parseLinks(ta.value);
-    if (!urls.length) { setStatus("Belum ada link TikTok. Tempel dulu, satu link per baris.", true); return; }
-    busy = true; go.disabled = seqBtn.disabled = true;
-    buildList(urls); panel.hidden = false; setStatus("");
-    let done = 0;
-    for (let i = 0; i < items.length; i++) {
-      const it = items[i];
-      it.state = "busy"; it.msg = ""; paint(it);
-      setStatus("Mengambil data " + (i + 1) + " dari " + items.length + "…");
-      try { it.data = await lookup(it.url); it.state = "ok"; }
-      catch (e) { it.state = "err"; it.msg = e instanceof TypeError ? "Gagal terhubung" : e.message; }
-      paint(it); done++; setBar(done / items.length);
-      if (i < items.length - 1) await sleep(1200); // jaga batas API gratis
-    }
-    busy = false; go.disabled = seqBtn.disabled = false;
-    items.forEach(paint);
-    const ok = items.filter((x) => x.state === "ok").length;
-    setStatus(ok + " dari " + items.length + " link siap diunduh." + (ok < items.length ? " Sisanya gagal; cek link-nya." : ""), ok === 0);
-    setBar(null);
-  });
-
-  // ---------- unduh ----------
+  // ---------- unduh file ----------
   function saveBlob(blob, name) {
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = name.replace(/\//g, "_");
+    a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 8000);
   }
@@ -377,7 +284,7 @@
     const total = +r.headers.get("content-length") || 0;
     const type = r.headers.get("content-type") || "";
     let blob;
-    if (r.body && r.body.getReader && onProgress) {
+    if (r.body && r.body.getReader) {
       const reader = r.body.getReader(); const chunks = []; let got = 0;
       for (;;) {
         const { done, value } = await reader.read();
@@ -391,18 +298,35 @@
     return blob;
   }
 
-  function showSave(box, blob, name, label) {
-    const a = document.createElement("a");
-    a.className = "sv"; a.href = URL.createObjectURL(blob); a.download = name.replace(/\//g, "_");
-    a.textContent = label; box.append(a); return a;
+  // antrean unduhan di latar belakang (maks. 3 sekaligus)
+  const queue = []; let active = 0;
+  function runQ() {
+    while (active < 3 && queue.length) {
+      const fn = queue.shift(); active++;
+      fn().finally(() => { active--; runQ(); });
+    }
   }
-  function showOpen(box, url, label) {
-    const a = document.createElement("a");
-    a.className = "sv"; a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = label; box.append(a);
+  function prefetchItem(it) {
+    const idx = items.indexOf(it); if (idx < 0) return;
+    filesFor(it, idx, fmtSel.value).forEach((f) => {
+      if (blobs.has(f.url)) return;
+      const rec = { state: "loading", got: 0, total: 0, blob: null };
+      blobs.set(f.url, rec);
+      queue.push(async () => {
+        try { rec.blob = await getBlob(f.url, (g, t) => { rec.got = g; rec.total = t; refresh(); }); rec.state = "ok"; }
+        catch (e) { rec.state = "err"; }
+        refresh();
+      });
+    });
+    runQ();
   }
-  const mb = (n) => (n / 1048576).toFixed(1) + " MB";
+  function pruneBlobs() {
+    const keep = new Set();
+    items.forEach((it, i) => { if (it.state === "ok") filesFor(it, i, fmtSel.value).forEach((f) => keep.add(f.url)); });
+    [...blobs.keys()].forEach((k) => { if (!keep.has(k)) blobs.delete(k); });
+  }
 
-  // Suara pemberitahuan: memakai suara bawaan HP (di Android biasanya Google, bahasa Indonesia)
+  // ---------- suara ----------
   function speak(text) {
     const on = $("snd");
     if (!on || !on.checked || !("speechSynthesis" in window)) return;
@@ -420,82 +344,200 @@
     try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
   }
 
-  async function downloadOne(item, idx, quiet) {
-    const files = filesFor(item, idx, fmtSel.value);
-    primeSpeech();
-    item.info.querySelectorAll(".sv").forEach((n) => n.remove());
-    if (!files.length) { item.msg = "Tidak ada file untuk format ini"; item.state = "err"; paint(item); return; }
-    item.state = "busy"; item.msg = "Mengunduh… 0%"; paint(item);
-    let fail = 0, k = 0;
-    for (const f of files) {
-      k++;
-      try {
-        const blob = await getBlob(f.url, (g, t) => {
-          const pct = t ? Math.round((g / t) * 100) + "%" : mb(g);
-          item.msg = "Mengunduh " + (files.length > 1 ? k + "/" + files.length + " " : "") + pct; paint(item);
-        });
-        saveBlob(blob, f.name);
-        showSave(item.info, blob, f.name, files.length > 1 ? "Simpan foto " + k : "Simpan file (" + mb(blob.size) + ")");
-      } catch (e) {
-        fail++; showOpen(item.info, f.url, files.length > 1 ? "Buka foto " + k : "Buka & simpan manual");
-      }
-    }
-    item.state = "ok";
-    item.msg = fail ? "Sebagian gagal. Ketuk 'Buka & simpan manual'." : "Selesai. Kalau belum tersimpan, ketuk 'Simpan file'.";
-    if (!quiet && !fail) speak("Tautan telah selesai diunduh");
-    paint(item);
+  // ---------- daftar ----------
+  function makeItem(url) {
+    const li = document.createElement("li");
+    const info = document.createElement("div"); info.className = "info";
+    info.append(document.createElement("strong"), document.createElement("small"));
+    const btn = document.createElement("button"); btn.className = "one"; btn.type = "button";
+    const thumb = document.createElement("img"); thumb.className = "thumb"; thumb.alt = ""; thumb.hidden = true;
+    li.append(thumb, info, btn);
+    const item = { url, data: null, state: "wait", msg: "", li, info, btn, thumb };
+    btn.addEventListener("click", () => saveItem(item));
+    return item;
   }
 
-  seqBtn.addEventListener("click", async () => {
-    primeSpeech();
-    saveBox.replaceChildren();
-    const ready = items.map((it, i) => ({ it, i })).filter((x) => x.it.state === "ok");
-    if (!ready.length) return;
-    const jobs = [];
-    ready.forEach(({ it, i }) => filesFor(it, i, fmtSel.value).forEach((f) => jobs.push({ f, got: 0, total: 0, done: false, blob: null })));
-    if (!jobs.length) { setStatus("Tidak ada file untuk format ini.", true); return; }
+  function title(item) {
+    const d = item.data;
+    return d ? (d.title || "(tanpa judul)") : item.url.replace(/^https?:\/\/(www\.)?/, "");
+  }
 
-    busy = true; go.disabled = seqBtn.disabled = true;
-    let finished = 0, next = 0;
-    const frac = (j) => (j.done ? 1 : j.total ? Math.min(j.got / j.total, 1) : 0);
-    const report = () => {
-      const p = jobs.reduce((x, j) => x + frac(j), 0) / jobs.length;
-      setBar(p);
-      setStatus("Mengunduh " + Math.round(p * 100) + "% (" + finished + " dari " + jobs.length + " file selesai)");
-    };
-    report();
-    async function worker() {
-      while (next < jobs.length) {
-        const job = jobs[next++];
-        try { job.blob = await getBlob(job.f.url, (g, t) => { job.got = g; job.total = t; report(); }); }
-        catch (e) { job.blob = null; }
-        job.done = true; finished++; report();
-      }
+  function itemInfo(it, idx) {
+    if (it.state === "wait") return { t: "Menunggu antrean…", c: "", ready: false, loading: true };
+    if (it.state === "busy") return { t: "Mengambil data…", c: "", ready: false, loading: true };
+    if (it.state === "err") return { t: it.msg || "Gagal", c: "bad", ready: false, loading: false };
+    const files = filesFor(it, idx, fmtSel.value);
+    if (!files.length) return { t: "Tidak ada file untuk format ini", c: "bad", ready: false, loading: false };
+    const recs = files.map((f) => blobs.get(f.url));
+    if (recs.some((r) => !r || r.state === "loading")) {
+      const p = recs.reduce((s, r) => s + (r && r.total ? Math.min(r.got / r.total, 1) : 0), 0) / recs.length;
+      return { t: "Menyiapkan… " + Math.round(p * 100) + "%", c: "", ready: false, loading: true };
     }
-    await Promise.all([worker(), worker(), worker()]);
-    busy = false; go.disabled = seqBtn.disabled = false; items.forEach(paint); setBar(null);
+    const errN = recs.filter((r) => r.state === "err").length;
+    if (errN === files.length) return { t: "Gagal mengunduh file", c: "bad", ready: false, loading: false };
+    if (errN) return { t: "Sebagian foto gagal", c: "bad", ready: true, loading: false };
+    return { t: "Siap disimpan", c: "ok", ready: true, loading: false };
+  }
 
-    const good = jobs.filter((j) => j.blob);
-    if (!good.length) { setStatus("Semua file gagal diunduh (diblokir browser atau server sibuk). Coba lagi sebentar.", true); return; }
-    const failedN = jobs.length - good.length;
-    setStatus(good.length + " file siap." + (failedN ? " " + failedN + " file gagal." : "") + " Ketuk tombol hijau untuk menyimpan ke galeri.");
-
-    const btn = document.createElement("button");
-    btn.type = "button"; btn.className = "sv";
-    btn.textContent = "Simpan " + good.length + " file ke galeri";
-    btn.addEventListener("click", async () => {
-      btn.disabled = true; primeSpeech();
-      for (let k = 0; k < good.length; k++) {
-        btn.textContent = "Menyimpan " + (k + 1) + " dari " + good.length + "…";
-        saveBlob(good[k].blob, good[k].f.name);
-        await sleep(700);
-      }
-      btn.disabled = false; btn.textContent = "Simpan lagi (" + good.length + " file)";
-      setStatus("Selesai menyimpan " + good.length + " file. Cek galeri atau folder Download. Jika Chrome bertanya unduhan berganda, pilih Izinkan lalu ketuk tombol hijau sekali lagi.");
-      speak("Tautan telah selesai diunduh");
+  function prepFrac() {
+    if (!items.length) return 1;
+    let s = 0;
+    items.forEach((it, i) => {
+      if (it.state === "wait") return;
+      if (it.state === "busy") { s += 0.05; return; }
+      if (it.state === "err") { s += 1; return; }
+      const files = filesFor(it, i, fmtSel.value);
+      if (!files.length) { s += 1; return; }
+      let f = 0;
+      files.forEach((x) => { const r = blobs.get(x.url); f += !r ? 0 : r.state !== "loading" ? 1 : (r.total ? Math.min(r.got / r.total, 1) : 0); });
+      s += 0.1 + 0.9 * (f / files.length);
     });
-    saveBox.append(btn);
+    return s / items.length;
+  }
+
+  function refresh() {
+    let readyFiles = 0, readyItems = 0, preparing = 0, failed = 0;
+    items.forEach((it, i) => {
+      const inf = itemInfo(it, i);
+      it.info.querySelector("strong").textContent = title(it);
+      const s = it.info.querySelector("small"); s.className = inf.c; s.textContent = inf.t;
+      it.btn.textContent = it.state === "err" ? "Coba lagi" : "Simpan";
+      it.btn.disabled = saving || !(it.state === "err" || inf.ready);
+      if (it.data && it.thumb.hidden) {
+        const c = it.data.cover || it.data.origin_cover;
+        if (c) { it.thumb.src = abs(c); it.thumb.hidden = false; }
+      }
+      it.info.querySelectorAll(".sv").forEach((n) => n.remove());
+      if (it.state === "ok") {
+        const files = filesFor(it, i, fmtSel.value);
+        files.forEach((f, k) => {
+          const r = blobs.get(f.url);
+          if (r && r.state === "err") {
+            const a = document.createElement("a");
+            a.className = "sv"; a.href = f.url; a.target = "_blank"; a.rel = "noopener";
+            a.textContent = files.length > 1 ? "Buka foto " + (k + 1) : "Buka & simpan manual";
+            it.info.append(a);
+          }
+          if (r && r.state === "ok") readyFiles++;
+        });
+      }
+      if (inf.loading) preparing++;
+      if (inf.ready) readyItems++;
+      if (inf.c === "bad") failed++;
+    });
+
+    panel.hidden = items.length === 0;
+    if (saving) return;
+
+    saveBtn.disabled = readyFiles === 0;
+    saveBtn.classList.toggle("ready", readyFiles > 0);
+    saveBtn.textContent = readyFiles === 0 ? "Menyiapkan…"
+      : preparing ? "Simpan " + readyFiles + " file yang sudah siap"
+      : savedOnce ? "Simpan lagi (" + readyFiles + " file)"
+      : "Simpan " + readyFiles + " file ke galeri";
+
+    if (!items.length) { setBar(null); setStatus(""); return; }
+    if (preparing) {
+      setBar(prepFrac());
+      setStatus("Menyiapkan " + (items.length - preparing) + " dari " + items.length + " link…");
+    } else {
+      setBar(null);
+      if (holdMsg) setStatus(holdMsg);
+      else setStatus(readyItems + " dari " + items.length + " link siap." + (failed ? " " + failed + " gagal, cek link-nya." : "") + (readyItems ? " Ketuk tombol hijau untuk menyimpan ke galeri." : ""), readyItems === 0);
+    }
+  }
+
+  // ---------- proses otomatis ----------
+  function sync() {
+    const urls = parseLinks(ta.value);
+    $("count").textContent = urls.length ? urls.length + " link terdeteksi" : "";
+    const old = new Map(items.map((it) => [it.url, it]));
+    items.forEach((it) => { if (!urls.includes(it.url)) it.li.remove(); });
+    items = urls.map((u) => old.get(u) || makeItem(u));
+    items.forEach((it) => listEl.append(it.li));
+    holdMsg = ""; savedOnce = false;
+    pruneBlobs(); refresh(); pump();
+  }
+
+  async function pump() {
+    if (pumping) return;
+    pumping = true;
+    try {
+      for (;;) {
+        const it = items.find((x) => x.state === "wait");
+        if (!it) break;
+        it.state = "busy"; refresh();
+        try {
+          it.data = await lookup(it.url);
+          it.state = "ok";
+          if (items.includes(it)) prefetchItem(it);
+        } catch (e) {
+          it.state = "err"; it.msg = e instanceof TypeError ? "Gagal terhubung" : e.message;
+        }
+        refresh();
+        if (items.some((x) => x.state === "wait")) await sleep(1200); // jaga batas API gratis
+      }
+    } finally { pumping = false; }
+  }
+
+  ta.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(sync, 800); });
+  ta.addEventListener("paste", () => { clearTimeout(timer); timer = setTimeout(sync, 150); });
+
+  $("paste").addEventListener("click", async () => {
+    try {
+      const t = await navigator.clipboard.readText();
+      ta.value = (ta.value ? ta.value.trimEnd() + "\n" : "") + t.trim();
+      sync();
+    } catch (e) { setStatus("Browser tidak mengizinkan akses clipboard. Tempel manual di kolom.", true); }
   });
+
+  fmtSel.addEventListener("change", () => {
+    holdMsg = ""; savedOnce = false;
+    pruneBlobs();
+    items.forEach((it) => { if (it.state === "ok") prefetchItem(it); });
+    refresh();
+  });
+
+  // ---------- simpan ke galeri ----------
+  function collectReady(only) {
+    const out = [];
+    items.forEach((it, i) => {
+      if (only && it !== only) return;
+      if (it.state !== "ok") return;
+      filesFor(it, i, fmtSel.value).forEach((f) => {
+        const r = blobs.get(f.url);
+        if (r && r.state === "ok") out.push({ name: f.name, blob: r.blob });
+      });
+    });
+    return out;
+  }
+
+  async function saveList(list, label) {
+    saving = true; refresh();
+    saveBtn.disabled = true;
+    for (let k = 0; k < list.length; k++) {
+      if (label) saveBtn.textContent = "Menyimpan " + (k + 1) + " dari " + list.length + "…";
+      saveBlob(list[k].blob, list[k].name);
+      await sleep(700);
+    }
+    saving = false; savedOnce = true;
+    holdMsg = "Selesai menyimpan " + list.length + " file. Cek galeri atau folder Download. Jika Chrome bertanya unduhan berganda, pilih Izinkan lalu ketuk tombol sekali lagi.";
+    refresh();
+    speak("Tautan telah selesai diunduh");
+  }
+
+  saveBtn.addEventListener("click", () => {
+    primeSpeech();
+    const list = collectReady();
+    if (list.length) saveList(list, true);
+  });
+
+  function saveItem(it) {
+    primeSpeech();
+    if (it.state === "err") { it.state = "wait"; it.msg = ""; refresh(); pump(); return; }
+    const list = collectReady(it);
+    if (list.length) saveList(list, false);
+  }
 })();
 </script>
 </body>
