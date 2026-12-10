@@ -330,6 +330,37 @@
   const abs = (u) => (!u ? "" : /^https?:/i.test(u) ? u : HOST + (u.startsWith("/") ? "" : "/") + u);
   const safe = (s) => String(s || "tiktok").replace(/[^\w\-]+/g, "_").slice(0, 40);
 
+  // ---------- jalur koneksi: langsung dulu, lalu proxy CORS publik ----------
+  const ROUTES = [
+    (u) => u,
+    (u) => "https://api.codetabs.com/v1/proxy/?quest=" + encodeURIComponent(u),
+    (u) => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u),
+    (u) => "https://corsproxy.io/?url=" + encodeURIComponent(u),
+    (u) => "https://thingproxy.freeboard.io/fetch/" + u
+  ];
+  const bestRoute = { link: 0, search: 0 };
+
+  async function getJSON(url, kind) {
+    let lastErr = null;
+    for (let k = 0; k < ROUTES.length; k++) {
+      const idx = (bestRoute[kind] + k) % ROUTES.length;
+      try {
+        const ctrl = new AbortController();
+        const to = setTimeout(() => ctrl.abort(), 15000);
+        const res = await fetch(ROUTES[idx](url), { signal: ctrl.signal });
+        clearTimeout(to);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const j = JSON.parse(await res.text());
+        if (!j || typeof j !== "object") throw new Error("Respons tidak valid");
+        bestRoute[kind] = idx;
+        return j;
+      } catch (e) { lastErr = e; }
+    }
+    const err = new Error("BLOCKED");
+    err.cause = lastErr;
+    throw err;
+  }
+
   const fmtSel = $("fmt"), statusEl = $("status"), bar = $("bar"), barWrap = $("barWrap");
   const panel = $("panel"), listEl = $("list"), fieldsEl = $("fields"), clearAllBtn = $("clearAll");
 
@@ -400,9 +431,7 @@
 
   async function lookup(url) {
     for (let i = 0; i < 3; i++) {
-      const res = await fetch(API + "?hd=1&url=" + encodeURIComponent(url));
-      if (!res.ok) throw new Error("Server sibuk (" + res.status + ")");
-      const j = await res.json();
+      const j = await getJSON(API + "?hd=1&url=" + encodeURIComponent(url), "link");
       if (j.code === 0 && j.data) return j.data;
       if (/limit/i.test(j.msg || "") && i < 2) { await sleep(2500); continue; }
       throw new Error("Link tidak bisa diproses (pastikan publik)");
@@ -545,7 +574,7 @@
           it.data = await lookup(it.url);
           it.state = "ok";
         } catch (e) {
-          it.state = "err"; it.msg = e instanceof TypeError ? "Gagal terhubung" : e.message;
+          it.state = "err"; it.msg = e.message === "BLOCKED" ? "Gagal terhubung, coba lagi" : e.message;
         }
         refresh();
         if (items.some((x) => x.state === "wait")) await sleep(1200);
@@ -560,13 +589,10 @@
   let sMode = "user", sQ = "", sCursor = "0", sHas = false, sBusy = false, sMsg = "", sFull = false;
   const sSeen = new Set();
 
-  // DIPERBAIKI: pakai GET, bukan POST (POST diblokir CORS)
   async function tw(path, params) {
     const qs = new URLSearchParams(params).toString();
     for (let i = 0; i < 3; i++) {
-      const res = await fetch(API + path + "?" + qs);
-      if (!res.ok) throw new Error("Server sibuk (" + res.status + ")");
-      const j = await res.json();
+      const j = await getJSON(API + path + "?" + qs, "search");
       if (j.code === 0 && j.data) return j.data;
       if (/limit/i.test(j.msg || "") && i < 2) { await sleep(2500); continue; }
       throw new Error(j.msg || "Tidak ada hasil");
@@ -644,7 +670,9 @@
       sHas = !!d.hasMore && vids.length > 0;
       if (!sGrid.children.length) sMsg = sMode === "user" ? "Akun tidak ditemukan atau tidak punya video publik." : "Tidak ada video untuk kata kunci ini.";
     } catch (e) {
-      sMsg = e instanceof TypeError ? "Gagal terhubung ke server pencarian. Coba lagi sebentar lagi." : (e.message || "Gagal mencari");
+      sMsg = e.message === "BLOCKED"
+        ? "Server pencarian sedang menolak permintaan. Coba lagi beberapa menit lagi, atau tempel link langsung di kolom bawah."
+        : (e.message || "Gagal mencari");
     } finally {
       sBusy = false; sGo.disabled = false; sMore.hidden = !sHas; markSelected();
     }
