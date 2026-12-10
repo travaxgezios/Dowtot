@@ -39,27 +39,41 @@
   .lead { color: var(--muted); font-size: 1.05rem; margin: 0 auto; max-width: 52ch; }
 
   .tool { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px; margin: 30px auto 0; text-align: left; box-shadow: var(--shadow); }
-  .tool label.t { display: block; font-weight: 700; margin-bottom: 8px; }
-  textarea {
-    width: 100%; min-height: 128px; resize: vertical; font: inherit; font-size: .95rem; line-height: 1.5;
-    padding: 14px 16px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+  .tool .t { display: block; font-weight: 700; margin: 0 0 10px; }
+
+  /* kolom link */
+  .field { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .field .no { flex: none; width: 22px; text-align: center; font-weight: 700; font-size: .88rem; color: var(--muted); }
+  .field input {
+    flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 13px 14px;
+    color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
   }
-  textarea::placeholder { color: var(--muted); opacity: .8; }
-  textarea:focus { background: var(--surface); }
+  .field input::placeholder { color: var(--muted); opacity: .8; }
+  .field input:focus { background: var(--surface); }
+  .field .x {
+    flex: none; width: 44px; height: 44px; font: inherit; font-size: 1.3rem; line-height: 1; cursor: pointer;
+    color: var(--ink); background: var(--soft); border: 0; border-radius: 12px;
+  }
+  .field .x:hover:not(:disabled) { background: var(--line); }
+  .field .x:disabled { opacity: .35; cursor: default; }
+
   .hint { margin: 8px 0 0; font-size: .85rem; color: var(--muted); }
   select {
     display: block; width: 100%; margin-top: 14px;
     font: inherit; font-weight: 600; padding: 14px 14px; color: var(--ink); background: var(--surface);
     border: 1px solid var(--line); border-radius: 12px;
   }
-  .meta-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
-  .linkbtn { font: inherit; font-size: .9rem; font-weight: 600; color: var(--focus); background: none; border: 0; padding: 0; cursor: pointer; }
+  .meta-row { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; margin-top: 12px; flex-wrap: wrap; }
+  .meta-row .left { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+  .linkbtn { font: inherit; font-size: .9rem; font-weight: 600; color: var(--focus); background: none; border: 0; padding: 4px 0; cursor: pointer; }
+  .linkbtn.danger { color: var(--bad); }
   .linkbtn:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .linkbtn:disabled { opacity: .4; cursor: default; text-decoration: none; }
   .count { color: var(--muted); font-size: .88rem; }
-  .snd { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; color: var(--muted); cursor: pointer; }
+  .snd { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; color: var(--muted); cursor: pointer; margin-top: 10px; }
   .snd input { width: 16px; height: 16px; accent-color: var(--ink); }
 
-  button:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible {
+  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible {
     outline: 3px solid var(--focus); outline-offset: 2px;
   }
 
@@ -156,9 +170,9 @@
     <p class="lead">Video HD, foto, dan audio MP3. Tempel link, tunggu sebentar, lalu ketuk sekali untuk menyimpan semuanya ke galeri HP.</p>
 
     <div class="tool">
-      <label class="t" for="links">Link TikTok</label>
-      <textarea id="links" placeholder="https://www.tiktok.com/@akun/video/111...&#10;https://vt.tiktok.com/xxxx/&#10;https://www.tiktok.com/@akun/photo/222..."></textarea>
-      <p class="hint">Satu link per baris. Link langsung diproses otomatis begitu ditempel.</p>
+      <p class="t" id="fieldsLabel">Link TikTok</p>
+      <div id="fields" role="group" aria-labelledby="fieldsLabel"></div>
+      <p class="hint">Satu link per kolom, maksimal 5. Link langsung diproses otomatis begitu ditempel. Ketuk × untuk menghapus satu kolom.</p>
 
       <select id="fmt" aria-label="Format unduhan">
         <option value="hd">Video HD</option>
@@ -166,10 +180,13 @@
         <option value="audio">Audio MP3 saja</option>
       </select>
       <div class="meta-row">
-        <button class="linkbtn" id="paste" type="button">Tempel dari clipboard</button>
-        <label class="snd"><input type="checkbox" id="snd" checked> Suara pemberitahuan</label>
+        <div class="left">
+          <button class="linkbtn" id="paste" type="button">Tempel dari clipboard</button>
+          <button class="linkbtn danger" id="clearAll" type="button" disabled>Hapus semua</button>
+        </div>
         <span class="count" id="count"></span>
       </div>
+      <label class="snd"><input type="checkbox" id="snd" checked> Suara pemberitahuan</label>
 
       <p id="status" role="status" aria-live="polite"></p>
       <div class="bar" id="barWrap" hidden><i id="bar"></i></div>
@@ -194,7 +211,7 @@
     <h2>Kenapa Snaptok</h2>
     <dl class="feat">
       <div><dt>Tanpa watermark</dt><dd>Video diambil dalam versi bersih, dengan kualitas HD jika tersedia.</dd></div>
-      <div><dt>Unduh massal</dt><dd>Tempel banyak link sekaligus dan simpan semua hasilnya ke galeri dengan satu ketukan.</dd></div>
+      <div><dt>Unduh massal</dt><dd>Isi sampai 5 kolom sekaligus dan simpan semua hasilnya ke galeri dengan satu ketukan.</dd></div>
       <div><dt>Video, foto, dan audio</dt><dd>Postingan slideshow diunduh per foto, dan musiknya bisa diambil sebagai MP3.</dd></div>
       <div><dt>Gratis dan tanpa login</dt><dd>Tidak perlu daftar atau memasang aplikasi. Cukup buka dari browser HP atau komputer.</dd></div>
     </dl>
@@ -203,7 +220,8 @@
   <section class="block" id="faq">
     <h2>Tanya jawab</h2>
     <details><summary>Apakah gratis?</summary><p>Ya, gratis dan tanpa batas akun. Kecepatan proses mengikuti batas layanan data yang dipakai, jadi link diproses satu per satu dengan jeda singkat.</p></details>
-    <details><summary>Berapa link yang sebaiknya diproses sekaligus?</summary><p>Sekitar 20 link per proses. Semua file ditampung di memori browser sebelum disimpan, jadi jumlah yang terlalu besar bisa membuat HP lambat.</p></details>
+    <details><summary>Berapa link yang bisa diproses sekaligus?</summary><p>Maksimal 5 link per proses, sesuai jumlah kolom. Semua file ditampung di memori browser sebelum disimpan, jadi jumlahnya dibatasi agar HP tetap lancar.</p></details>
+    <details><summary>Bagaimana menghapus link?</summary><p>Ketuk tombol × di sebelah kolom untuk menghapus satu link, atau ketuk Hapus semua untuk mengosongkan semua kolom sekaligus.</p></details>
     <details><summary>Bagaimana agar video masuk ke galeri?</summary><p>Tempel link, tunggu tombol berubah hijau, lalu ketuk Simpan ke galeri. Video tersimpan sebagai file MP4 di folder Download dan biasanya muncul di galeri. Jika Chrome bertanya soal unduhan berganda, pilih Izinkan lalu ketuk tombolnya sekali lagi.</p></details>
     <details><summary>Video privat bisa diunduh?</summary><p>Tidak. Hanya video dan foto yang bersifat publik yang bisa diproses.</p></details>
   </section>
@@ -221,14 +239,14 @@
   "use strict";
   const API = "https://www.tikwm.com/api/";
   const HOST = "https://www.tikwm.com";
+  const SLOTS = 5;
   const $ = (id) => document.getElementById(id);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const abs = (u) => (!u ? "" : /^https?:/i.test(u) ? u : HOST + (u.startsWith("/") ? "" : "/") + u);
   const safe = (s) => String(s || "tiktok").replace(/[^\w\-]+/g, "_").slice(0, 40);
-  const mb = (n) => (n / 1048576).toFixed(1) + " MB";
 
-  const ta = $("links"), fmtSel = $("fmt"), statusEl = $("status"), bar = $("bar"), barWrap = $("barWrap");
-  const panel = $("panel"), listEl = $("list"), saveBtn = $("saveBtn");
+  const fmtSel = $("fmt"), statusEl = $("status"), bar = $("bar"), barWrap = $("barWrap");
+  const panel = $("panel"), listEl = $("list"), saveBtn = $("saveBtn"), fieldsEl = $("fields"), clearAllBtn = $("clearAll");
 
   let items = [];          // {url, data, state: 'wait'|'busy'|'ok'|'err', msg, li, info, btn, thumb}
   const blobs = new Map(); // url file -> {state: 'loading'|'ok'|'err', got, total, blob}
@@ -236,6 +254,58 @@
 
   function setStatus(msg, err) { statusEl.textContent = msg || ""; statusEl.className = err ? "error" : ""; }
   function setBar(p) { barWrap.hidden = p == null; if (p != null) bar.style.width = Math.round(p * 100) + "%"; }
+
+  // ---------- kolom link ----------
+  const inputs = [], xBtns = [];
+  for (let i = 0; i < SLOTS; i++) {
+    const row = document.createElement("div"); row.className = "field";
+    const no = document.createElement("span"); no.className = "no"; no.textContent = i + 1;
+    const inp = document.createElement("input");
+    inp.type = "text"; inp.inputMode = "url"; inp.autocomplete = "off"; inp.spellcheck = false;
+    inp.autocapitalize = "off"; inp.id = "link" + i;
+    inp.placeholder = i === 0 ? "https://vt.tiktok.com/xxxx/" : "Tempel link TikTok";
+    inp.setAttribute("aria-label", "Link TikTok " + (i + 1));
+    const x = document.createElement("button");
+    x.type = "button"; x.className = "x"; x.textContent = "\u00d7"; x.disabled = true;
+    x.setAttribute("aria-label", "Hapus link " + (i + 1));
+    row.append(no, inp, x);
+    fieldsEl.append(row);
+    inputs.push(inp); xBtns.push(x);
+
+    inp.addEventListener("input", () => { updateX(); clearTimeout(timer); timer = setTimeout(sync, 800); });
+    inp.addEventListener("paste", (e) => {
+      const txt = (e.clipboardData && e.clipboardData.getData("text")) || "";
+      const links = parseLinks(txt);
+      if (links.length > 1) {
+        e.preventDefault();
+        const left = place(links, i, true);
+        updateX(); sync();
+        if (left) { holdMsg = left + " link tidak masuk karena kolom hanya " + SLOTS + "."; refresh(); }
+      } else {
+        clearTimeout(timer); timer = setTimeout(sync, 150);
+      }
+    });
+    x.addEventListener("click", () => { inp.value = ""; updateX(); sync(); inp.focus(); });
+  }
+
+  function updateX() {
+    inputs.forEach((inp, i) => { xBtns[i].disabled = !inp.value.trim(); });
+    clearAllBtn.disabled = !inputs.some((inp) => inp.value.trim());
+  }
+
+  // taruh banyak link ke kolom: mulai dari `start`; kolom pertama ditimpa jika overwrite, sisanya hanya kolom kosong
+  function place(links, start, overwrite) {
+    let k = 0;
+    for (let j = start; j < SLOTS && k < links.length; j++) {
+      if ((j === start && overwrite) || !inputs[j].value.trim()) inputs[j].value = links[k++];
+    }
+    return links.length - k;
+  }
+
+  clearAllBtn.addEventListener("click", () => {
+    inputs.forEach((inp) => { inp.value = ""; });
+    updateX(); sync();
+  });
 
   // ---------- link ----------
   function parseLinks(text) {
@@ -436,7 +506,7 @@
       : savedOnce ? "Simpan lagi (" + readyFiles + " file)"
       : "Simpan " + readyFiles + " file ke galeri";
 
-    if (!items.length) { setBar(null); setStatus(""); return; }
+    if (!items.length) { setBar(null); setStatus(holdMsg, !!holdMsg); return; }
     if (preparing) {
       setBar(prepFrac());
       setStatus("Menyiapkan " + (items.length - preparing) + " dari " + items.length + " link…");
@@ -449,13 +519,15 @@
 
   // ---------- proses otomatis ----------
   function sync() {
-    const urls = parseLinks(ta.value);
+    // satu link per kolom (link pertama di kolom itu)
+    const urls = [...new Set(inputs.flatMap((inp) => parseLinks(inp.value).slice(0, 1)))];
     $("count").textContent = urls.length ? urls.length + " link terdeteksi" : "";
     const old = new Map(items.map((it) => [it.url, it]));
     items.forEach((it) => { if (!urls.includes(it.url)) it.li.remove(); });
     items = urls.map((u) => old.get(u) || makeItem(u));
     items.forEach((it) => listEl.append(it.li));
     holdMsg = ""; savedOnce = false;
+    updateX();
     pruneBlobs(); refresh(); pump();
   }
 
@@ -480,14 +552,16 @@
     } finally { pumping = false; }
   }
 
-  ta.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(sync, 800); });
-  ta.addEventListener("paste", () => { clearTimeout(timer); timer = setTimeout(sync, 150); });
-
   $("paste").addEventListener("click", async () => {
     try {
       const t = await navigator.clipboard.readText();
-      ta.value = (ta.value ? ta.value.trimEnd() + "\n" : "") + t.trim();
-      sync();
+      const links = parseLinks(t);
+      if (!links.length) { setStatus("Tidak ada link TikTok di clipboard.", true); return; }
+      const start = inputs.findIndex((inp) => !inp.value.trim());
+      if (start < 0) { setStatus("Semua kolom sudah terisi. Hapus salah satu dulu.", true); return; }
+      const left = place(links, start, false);
+      updateX(); sync();
+      if (left) { holdMsg = left + " link tidak masuk karena kolom penuh."; refresh(); }
     } catch (e) { setStatus("Browser tidak mengizinkan akses clipboard. Tempel manual di kolom.", true); }
   });
 
