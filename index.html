@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Snaptok - Unduh video TikTok tanpa watermark</title>
-<meta name="claude:search" content="Snaptok adalah halaman web untuk mengunduh video, foto, dan audio TikTok tanpa watermark. Pengguna bisa mencari akun atau kata kunci, memilih video dari hasil atau menempel sampai lima link, lalu mengetuk Unduh. Tampilan bersih dengan aksen cyan dan merah, mendukung mode gelap. Mirip situs TikTok downloader atau SnapTik.">
 <meta name="description" content="Unduh video, foto, dan audio TikTok tanpa watermark. Tempel link, diproses otomatis, ketuk Unduh. Gratis, tanpa login.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230f172a%22/><path d=%22M16 8v11m0 0-5-5m5 5 5-5M9 24h14%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -334,7 +333,7 @@
   const fmtSel = $("fmt"), statusEl = $("status"), bar = $("bar"), barWrap = $("barWrap");
   const panel = $("panel"), listEl = $("list"), fieldsEl = $("fields"), clearAllBtn = $("clearAll");
 
-  let items = [];          // {url, data, state: 'wait'|'busy'|'ok'|'err', msg, li, info, acts, btn, thumb, sig}
+  let items = [];
   const announced = new Set();
   let holdMsg = "", pumping = false, timer = null;
 
@@ -379,7 +378,6 @@
     clearAllBtn.disabled = !inputs.some((inp) => inp.value.trim());
   }
 
-  // taruh banyak link ke kolom: mulai dari `start`; kolom pertama ditimpa jika overwrite, sisanya hanya kolom kosong
   function place(links, start, overwrite) {
     let k = 0;
     for (let j = start; j < SLOTS && k < links.length; j++) {
@@ -523,7 +521,6 @@
 
   // ---------- proses otomatis ----------
   function sync() {
-    // satu link per kolom (link pertama di kolom itu)
     const urls = [...new Set(inputs.flatMap((inp) => parseLinks(inp.value).slice(0, 1)))];
     $("count").textContent = urls.length ? urls.length + "/" + SLOTS + " link" : "";
     const old = new Map(items.map((it) => [it.url, it]));
@@ -551,7 +548,7 @@
           it.state = "err"; it.msg = e instanceof TypeError ? "Gagal terhubung" : e.message;
         }
         refresh();
-        if (items.some((x) => x.state === "wait")) await sleep(1200); // jaga batas API gratis
+        if (items.some((x) => x.state === "wait")) await sleep(1200);
       }
     } finally { pumping = false; }
   }
@@ -563,9 +560,11 @@
   let sMode = "user", sQ = "", sCursor = "0", sHas = false, sBusy = false, sMsg = "", sFull = false;
   const sSeen = new Set();
 
+  // DIPERBAIKI: pakai GET, bukan POST (POST diblokir CORS)
   async function tw(path, params) {
+    const qs = new URLSearchParams(params).toString();
     for (let i = 0; i < 3; i++) {
-      const res = await fetch(HOST + "/api/" + path, { method: "POST", body: new URLSearchParams(params) });
+      const res = await fetch(API + path + "?" + qs);
       if (!res.ok) throw new Error("Server sibuk (" + res.status + ")");
       const j = await res.json();
       if (j.code === 0 && j.data) return j.data;
@@ -645,7 +644,7 @@
       sHas = !!d.hasMore && vids.length > 0;
       if (!sGrid.children.length) sMsg = sMode === "user" ? "Akun tidak ditemukan atau tidak punya video publik." : "Tidak ada video untuk kata kunci ini.";
     } catch (e) {
-      sMsg = e instanceof TypeError ? "Gagal terhubung. Cek internet lalu coba lagi." : (e.message || "Gagal mencari");
+      sMsg = e instanceof TypeError ? "Gagal terhubung ke server pencarian. Coba lagi sebentar lagi." : (e.message || "Gagal mencari");
     } finally {
       sBusy = false; sGo.disabled = false; sMore.hidden = !sHas; markSelected();
     }
