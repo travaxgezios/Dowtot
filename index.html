@@ -4,13 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Snaptok - Unduh video TikTok tanpa watermark</title>
-<meta name="claude:search" content="Snaptok adalah situs untuk mengunduh video, foto, dan audio TikTok tanpa watermark, termasuk unduh banyak link sekaligus dalam satu file ZIP. Pengguna menempelkan link TikTok, memilih format HD, biasa, atau audio MP3, lalu menyimpan hasilnya. Tampilan bersih dan profesional dengan logo panah unduh berefek glitch merah dan cyan. Mirip SnapTik atau SSSTik."> 
-<meta name="description" content="Unduh video, foto, dan audio TikTok tanpa watermark. Mendukung unduh massal dalam satu ZIP. Gratis, tanpa login.">
+<meta name="description" content="Unduh video, foto, dan audio TikTok tanpa watermark. Mendukung unduh massal langsung ke galeri. Gratis, tanpa login.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230f172a%22/><path d=%22M16 8v11m0 0-5-5m5 5 5-5M9 24h14%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
   :root {
     --bg: #f5f7fb; --surface: #ffffff; --ink: #0f172a; --muted: #5b6678; --line: #e1e7f0;
@@ -82,7 +80,7 @@
   .bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--cyan), var(--red)); transition: width .2s ease; border-radius: 4px; }
 
   #panel { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
-  .bulk { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .bulk { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
   .bulk button {
     font: inherit; font-weight: 700; font-size: .95rem; padding: 13px 14px; cursor: pointer;
     color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
@@ -104,6 +102,8 @@
   .one:hover { background: var(--line); }
   .one:disabled { opacity: .5; cursor: progress; }
   .sv { display: inline-block; margin: 6px 14px 0 0; font-weight: 600; font-size: .88rem; color: var(--focus); text-underline-offset: 3px; }
+  #saveBox button.sv { width: 100%; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+  #saveBox button.sv:disabled { opacity: .75; cursor: progress; }
   #saveBox .sv { display: block; margin: 16px 0 0; padding: 15px 18px; text-decoration: none; text-align: center; color: #fff; background: var(--ok); border-radius: 12px; font-size: 1rem; }
   @media (prefers-color-scheme: dark) { #saveBox .sv { color: #06210f; } }
 
@@ -172,7 +172,7 @@
 <main class="wrap">
   <section class="hero">
     <h1>Unduh video TikTok tanpa watermark</h1>
-    <p class="lead">Video HD, foto, dan audio MP3. Tempel satu link atau puluhan sekaligus, lalu simpan semuanya dalam satu file ZIP.</p>
+    <p class="lead">Video HD, foto, dan audio MP3. Tempel satu link atau puluhan sekaligus, lalu simpan semuanya ke galeri HP dengan sekali ketuk.</p>
 
     <div class="tool">
       <label class="t" for="links">Link TikTok</label>
@@ -199,8 +199,7 @@
 
       <section id="panel" hidden>
         <div class="bulk">
-          <button class="main" id="zipBtn" type="button">Unduh semua (ZIP)</button>
-          <button id="seqBtn" type="button">Unduh satu per satu</button>
+          <button class="main" id="seqBtn" type="button">Simpan semua ke galeri</button>
         </div>
         <ul class="list" id="list"></ul>
       </section>
@@ -212,7 +211,7 @@
     <ol class="steps">
       <li><span class="n">1</span><div><strong>Salin link</strong><br><span class="d">Di TikTok, ketuk Bagikan lalu Salin tautan.</span></div></li>
       <li><span class="n">2</span><div><strong>Tempel dan pilih format</strong><br><span class="d">Tempel di kolom, satu link per baris, lalu tekan Ambil semua.</span></div></li>
-      <li><span class="n">3</span><div><strong>Simpan hasilnya</strong><br><span class="d">Unduh semuanya dalam satu ZIP, atau pilih file yang kamu mau.</span></div></li>
+      <li><span class="n">3</span><div><strong>Simpan hasilnya</strong><br><span class="d">Ketuk Simpan semua ke galeri, atau pilih satu per satu lewat tombol Unduh.</span></div></li>
     </ol>
   </section>
 
@@ -220,7 +219,7 @@
     <h2>Kenapa Snaptok</h2>
     <dl class="feat">
       <div><dt>Tanpa watermark</dt><dd>Video diambil dalam versi bersih, dengan kualitas HD jika tersedia.</dd></div>
-      <div><dt>Unduh massal</dt><dd>Proses banyak link dalam sekali jalan dan simpan hasilnya sebagai satu ZIP.</dd></div>
+      <div><dt>Unduh massal</dt><dd>Proses banyak link dalam sekali jalan dan simpan semua hasilnya langsung ke galeri.</dd></div>
       <div><dt>Video, foto, dan audio</dt><dd>Postingan slideshow diunduh per foto, dan musiknya bisa diambil sebagai MP3.</dd></div>
       <div><dt>Gratis dan tanpa login</dt><dd>Tidak perlu daftar atau memasang aplikasi. Cukup buka dari browser HP atau komputer.</dd></div>
     </dl>
@@ -229,8 +228,9 @@
   <section class="block" id="faq">
     <h2>Tanya jawab</h2>
     <details><summary>Apakah gratis?</summary><p>Ya, gratis dan tanpa batas akun. Kecepatan proses mengikuti batas layanan data yang dipakai, jadi link diproses satu per satu dengan jeda singkat.</p></details>
-    <details><summary>Berapa link yang sebaiknya diproses sekaligus?</summary><p>Sekitar 20 sampai 30 link per proses. ZIP disusun di memori browser, jadi jumlah yang terlalu besar bisa membuat HP lambat.</p></details>
+    <details><summary>Berapa link yang sebaiknya diproses sekaligus?</summary><p>Sekitar 20 sampai 30 link per proses. Semua file ditampung di memori browser sebelum disimpan, jadi jumlah yang terlalu besar bisa membuat HP lambat.</p></details>
     <details><summary>Kenapa file belum tersimpan otomatis?</summary><p>Beberapa browser HP memblokir unduhan otomatis. Ketuk tombol hijau Simpan yang muncul setelah proses selesai, lalu cek folder Download atau menu Unduhan di browser.</p></details>
+    <details><summary>Bagaimana agar video masuk ke galeri?</summary><p>Tekan Simpan semua ke galeri, tunggu hingga siap, lalu ketuk tombol hijau. Video tersimpan sebagai file MP4 di folder Download dan biasanya muncul di galeri. Jika Chrome bertanya soal unduhan berganda, pilih Izinkan lalu ketuk tombol hijau sekali lagi.</p></details>
     <details><summary>Video privat bisa diunduh?</summary><p>Tidak. Hanya video dan foto yang bersifat publik yang bisa diproses.</p></details>
   </section>
 </main>
@@ -254,7 +254,7 @@
 
   const ta = $("links"), go = $("go"), fmtSel = $("fmt");
   const statusEl = $("status"), bar = $("bar"), barWrap = $("barWrap"), saveBox = $("saveBox");
-  const panel = $("panel"), listEl = $("list"), zipBtn = $("zipBtn"), seqBtn = $("seqBtn");
+  const panel = $("panel"), listEl = $("list"), seqBtn = $("seqBtn");
 
   let items = []; // {url, data, state: 'wait'|'busy'|'ok'|'err', msg, li, info, btn}
   let busy = false;
@@ -345,7 +345,7 @@
   go.addEventListener("click", async () => {
     const urls = parseLinks(ta.value);
     if (!urls.length) { setStatus("Belum ada link TikTok. Tempel dulu, satu link per baris.", true); return; }
-    busy = true; go.disabled = zipBtn.disabled = seqBtn.disabled = true;
+    busy = true; go.disabled = seqBtn.disabled = true;
     buildList(urls); panel.hidden = false; setStatus("");
     let done = 0;
     for (let i = 0; i < items.length; i++) {
@@ -357,7 +357,7 @@
       paint(it); done++; setBar(done / items.length);
       if (i < items.length - 1) await sleep(1200); // jaga batas API gratis
     }
-    busy = false; go.disabled = zipBtn.disabled = seqBtn.disabled = false;
+    busy = false; go.disabled = seqBtn.disabled = false;
     items.forEach(paint);
     const ok = items.filter((x) => x.state === "ok").length;
     setStatus(ok + " dari " + items.length + " link siap diunduh." + (ok < items.length ? " Sisanya gagal; cek link-nya." : ""), ok === 0);
@@ -446,22 +446,20 @@
     paint(item);
   }
 
-  zipBtn.addEventListener("click", async () => {
+  seqBtn.addEventListener("click", async () => {
     primeSpeech();
     saveBox.replaceChildren();
     const ready = items.map((it, i) => ({ it, i })).filter((x) => x.it.state === "ok");
     if (!ready.length) return;
-    if (typeof JSZip === "undefined") { setStatus("Pustaka ZIP gagal dimuat. Pakai 'Unduh satu per satu'.", true); return; }
     const jobs = [];
-    ready.forEach(({ it, i }) => filesFor(it, i, fmtSel.value).forEach((f) => jobs.push({ it, f, got: 0, total: 0, done: false })));
+    ready.forEach(({ it, i }) => filesFor(it, i, fmtSel.value).forEach((f) => jobs.push({ f, got: 0, total: 0, done: false, blob: null })));
     if (!jobs.length) { setStatus("Tidak ada file untuk format ini.", true); return; }
 
-    busy = true; go.disabled = zipBtn.disabled = seqBtn.disabled = true;
-    const zip = new JSZip(); const failed = [];
+    busy = true; go.disabled = seqBtn.disabled = true;
     let finished = 0, next = 0;
     const frac = (j) => (j.done ? 1 : j.total ? Math.min(j.got / j.total, 1) : 0);
     const report = () => {
-      const p = jobs.reduce((s, j) => s + frac(j), 0) / jobs.length;
+      const p = jobs.reduce((x, j) => x + frac(j), 0) / jobs.length;
       setBar(p);
       setStatus("Mengunduh " + Math.round(p * 100) + "% (" + finished + " dari " + jobs.length + " file selesai)");
     };
@@ -469,43 +467,34 @@
     async function worker() {
       while (next < jobs.length) {
         const job = jobs[next++];
-        try { zip.file(job.f.name, await getBlob(job.f.url, (g, t) => { job.got = g; job.total = t; report(); })); }
-        catch (e) { failed.push(job.f.url); }
+        try { job.blob = await getBlob(job.f.url, (g, t) => { job.got = g; job.total = t; report(); }); }
+        catch (e) { job.blob = null; }
         job.done = true; finished++; report();
       }
     }
     await Promise.all([worker(), worker(), worker()]);
+    busy = false; go.disabled = seqBtn.disabled = false; items.forEach(paint); setBar(null);
 
-    const reset = () => { busy = false; go.disabled = zipBtn.disabled = seqBtn.disabled = false; items.forEach(paint); };
-    if (failed.length === jobs.length) {
-      setBar(null); reset();
-      setStatus("Semua file gagal diunduh (diblokir browser atau server sibuk). Coba 'Unduh satu per satu'.", true);
-      return;
-    }
-    if (failed.length) zip.file("GAGAL_diunduh.txt", failed.join("\n") + "\n");
-    try {
-      const blob = await zip.generateAsync({ type: "blob", compression: "STORE" }, (m) => {
-        setBar(m.percent / 100); setStatus("Menyusun ZIP… " + Math.round(m.percent) + "%");
-      });
-      saveBlob(blob, "tiktok_massal.zip");
-      showSave(saveBox, blob, "tiktok_massal.zip", "Simpan tiktok_massal.zip (" + mb(blob.size) + ")");
+    const good = jobs.filter((j) => j.blob);
+    if (!good.length) { setStatus("Semua file gagal diunduh (diblokir browser atau server sibuk). Coba lagi sebentar.", true); return; }
+    const failedN = jobs.length - good.length;
+    setStatus(good.length + " file siap." + (failedN ? " " + failedN + " file gagal." : "") + " Ketuk tombol hijau untuk menyimpan ke galeri.");
+
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "sv";
+    btn.textContent = "Simpan " + good.length + " file ke galeri";
+    btn.addEventListener("click", async () => {
+      btn.disabled = true; primeSpeech();
+      for (let k = 0; k < good.length; k++) {
+        btn.textContent = "Menyimpan " + (k + 1) + " dari " + good.length + "…";
+        saveBlob(good[k].blob, good[k].f.name);
+        await sleep(700);
+      }
+      btn.disabled = false; btn.textContent = "Simpan lagi (" + good.length + " file)";
+      setStatus("Selesai menyimpan " + good.length + " file. Cek galeri atau folder Download. Jika Chrome bertanya unduhan berganda, pilih Izinkan lalu ketuk tombol hijau sekali lagi.");
       speak("Tautan telah selesai diunduh");
-      setStatus((jobs.length - failed.length) + " file masuk ZIP." + (failed.length ? " " + failed.length + " file gagal (daftarnya ada di GAGAL_diunduh.txt)." : "") + " Kalau belum tersimpan otomatis, ketuk tombol hijau di bawah.");
-    } catch (e) { setStatus("Gagal menyusun ZIP. Coba kurangi jumlah link.", true); }
-    setBar(null); reset();
-  });
-
-  seqBtn.addEventListener("click", async () => {
-    busy = true; go.disabled = zipBtn.disabled = seqBtn.disabled = true;
-    for (let i = 0; i < items.length; i++) {
-      if (items[i].state !== "ok") continue;
-      if (i === 0) primeSpeech();
-      setStatus("Mengunduh " + (i + 1) + " dari " + items.length + "…");
-      await downloadOne(items[i], i, true); await sleep(500);
-    }
-    busy = false; go.disabled = zipBtn.disabled = seqBtn.disabled = false; items.forEach(paint);
-    setStatus("Selesai. Jika browser bertanya, izinkan unduhan berganda.");
-    speak("Tautan telah selesai diunduh");
+    });
+    saveBox.append(btn);
   });
 })();
 </script>
