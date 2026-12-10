@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Snaptok - Unduh video TikTok tanpa watermark</title>
-<meta name="description" content="Unduh video, foto, dan audio TikTok tanpa watermark. Tempel link, diproses otomatis, ketuk Unduh. Gratis, tanpa login.">
+<title>Snaptok - Unduh video TikTok, Instagram, Facebook</title>
+<meta name="description" content="Unduh video TikTok tanpa watermark, juga Instagram dan Facebook. Tempel link, ketuk Unduh. Gratis, tanpa login.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230f172a%22/><path d=%22M16 8v11m0 0-5-5m5 5 5-5M9 24h14%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,11 +37,22 @@
   .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
 
   header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) 80%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--line); }
-  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 64px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.18rem; letter-spacing: -.02em; text-decoration: none; }
+  .right { display: flex; align-items: center; gap: 4px; }
   nav { display: flex; gap: 6px; font-size: .93rem; font-weight: 600; }
   nav a { color: var(--muted); text-decoration: none; padding: 8px 12px; border-radius: 999px; }
   nav a:hover { color: var(--ink); background: var(--soft); }
+  .cur { font-size: .78rem; font-weight: 800; padding: 5px 11px; border-radius: 999px; background: var(--soft); color: var(--ink); }
+  .menu { position: relative; }
+  .dots { width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+  .dots:hover { background: var(--soft); }
+  .dots svg { width: 22px; height: 22px; fill: currentColor; }
+  .pop { position: absolute; right: 0; top: calc(100% + 6px); min-width: 220px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 6px; z-index: 40; }
+  .pop .cap { margin: 6px 14px 4px; font-size: .74rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .pop button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; font: inherit; font-weight: 700; font-size: .95rem; padding: 12px 14px; border: 0; background: transparent; color: var(--ink); border-radius: 11px; cursor: pointer; text-align: left; }
+  .pop button:hover { background: var(--soft); }
+  .pop button[aria-checked="true"]::after { content: "\2713"; color: var(--ok); font-weight: 800; }
 
   .hero { position: relative; isolation: isolate; text-align: center; padding: 44px 0 20px; }
   .hero::before {
@@ -82,6 +93,7 @@
   .hint { margin: 10px 0 0; font-size: .84rem; color: var(--muted); }
 
   .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--soft); padding: 4px; border-radius: 14px; margin-top: 18px; }
+  .seg.c2 { grid-template-columns: repeat(2, 1fr); }
   .seg button { font: inherit; font-weight: 700; font-size: .9rem; padding: 11px 6px; border: 0; background: transparent; color: var(--muted); border-radius: 10px; cursor: pointer; transition: background .15s ease, color .15s ease; }
   .seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(15, 23, 42, .16); }
 
@@ -193,10 +205,10 @@
     ol.steps, dl.feat { grid-template-columns: 1fr; }
     .hero { padding-top: 32px; }
     .tool { padding: 18px 16px; border-radius: 22px; }
-    nav a { padding: 8px 10px; }
     .acts { max-width: none; flex: 1 1 100%; justify-content: flex-start; }
     .acts .one { flex: 1 1 auto; }
   }
+  @media (max-width: 560px) { nav { display: none; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
@@ -215,22 +227,36 @@
       </svg>
       Snaptok
     </a>
-    <nav aria-label="Navigasi">
-      <a href="#cara">Cara pakai</a>
-      <a href="#faq">Tanya jawab</a>
-    </nav>
+    <div class="right">
+      <nav aria-label="Navigasi">
+        <a href="#cara">Cara pakai</a>
+        <a href="#faq">Tanya jawab</a>
+      </nav>
+      <span class="cur" id="cur">TikTok</span>
+      <div class="menu">
+        <button class="dots" id="menuBtn" type="button" aria-label="Pilih platform" aria-haspopup="menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+        </button>
+        <div class="pop" id="pop" role="menu" hidden>
+          <p class="cap">Unduh dari</p>
+          <button type="button" role="menuitemradio" aria-checked="true" data-p="tiktok">TikTok</button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-p="instagram">Instagram</button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-p="facebook">Facebook</button>
+        </div>
+      </div>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
   <section class="hero">
-    <span class="chip"><i></i>Gratis &middot; Tanpa login &middot; Tanpa watermark</span>
-    <h1>Unduh video TikTok <span class="grad">tanpa watermark</span></h1>
-    <p class="lead">Video HD, foto, dan audio MP3. Tempel link, tunggu sebentar, lalu ketuk Unduh untuk membuka dan menyimpan filenya.</p>
+    <span class="chip"><i></i><span id="chipTxt"></span></span>
+    <h1><span id="hPre"></span><span class="grad" id="hName"></span><span id="hPost"></span></h1>
+    <p class="lead" id="lead"></p>
 
     <div class="tool">
-      <div class="search">
-        <div class="tool-head"><p class="t">Cari akun atau video</p><span class="newtag">Baru</span></div>
+      <div class="search" id="searchBox">
+        <div class="tool-head"><p class="t">Cari akun atau video</p><span class="newtag">TikTok</span></div>
         <div class="seg two" id="qSeg" role="radiogroup" aria-label="Jenis pencarian">
           <button type="button" role="radio" aria-checked="true" class="on" data-m="user">Akun (@username)</button>
           <button type="button" role="radio" aria-checked="false" data-m="kw">Kata kunci</button>
@@ -251,7 +277,7 @@
       </div>
 
       <div class="tool-head" id="linkSection">
-        <p class="t" id="fieldsLabel">Tempel link TikTok</p>
+        <p class="t" id="fieldsLabel">Tempel link</p>
         <span class="count" id="count"></span>
       </div>
       <div id="fields" role="group" aria-labelledby="fieldsLabel"></div>
@@ -260,7 +286,7 @@
       <div class="seg" id="fmtSeg" role="radiogroup" aria-label="Format unduhan">
         <button type="button" role="radio" aria-checked="true" class="on" data-v="hd">Video HD</button>
         <button type="button" role="radio" aria-checked="false" data-v="sd">Video biasa</button>
-        <button type="button" role="radio" aria-checked="false" data-v="audio">Audio MP3</button>
+        <button type="button" role="radio" aria-checked="false" data-v="audio" id="audioBtn">Audio MP3</button>
       </div>
       <select id="fmt" hidden aria-hidden="true">
         <option value="hd">Video HD</option>
@@ -292,29 +318,30 @@
   <section class="block" id="cara">
     <h2>Cara pakai</h2>
     <ol class="steps">
-      <li><span class="n">1</span><div><strong>Salin link</strong><br><span class="d">Di TikTok, ketuk Bagikan lalu Salin tautan.</span></div></li>
-      <li><span class="n">2</span><div><strong>Tempel di kolom</strong><br><span class="d">Link langsung diproses otomatis, tidak perlu menekan tombol apa pun.</span></div></li>
-      <li><span class="n">3</span><div><strong>Ketuk Unduh</strong><br><span class="d">Ketuk Unduh per item, atau Unduh semua sekaligus. Simpan ke galeri lewat tombol Bagikan.</span></div></li>
+      <li><span class="n">1</span><div><strong>Pilih platform</strong><br><span class="d">Ketuk titik tiga di pojok kanan atas, lalu pilih TikTok, Instagram, atau Facebook.</span></div></li>
+      <li><span class="n">2</span><div><strong>Tempel link</strong><br><span class="d">Di aplikasinya, ketuk Bagikan lalu Salin tautan. Tempel di kolom, langsung diproses otomatis.</span></div></li>
+      <li><span class="n">3</span><div><strong>Ketuk Unduh</strong><br><span class="d">Unduh per item, atau Unduh semua sekaligus. Simpan ke galeri lewat tombol Bagikan.</span></div></li>
     </ol>
   </section>
 
   <section class="block">
     <h2>Kenapa Snaptok</h2>
     <dl class="feat">
-      <div><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg></span><dt>Tanpa watermark</dt><dd>Video diambil dalam versi bersih, dengan kualitas HD jika tersedia.</dd></div>
+      <div><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg></span><dt>Versi bersih</dt><dd>TikTok diambil tanpa watermark. Instagram dan Facebook diambil dalam kualitas aslinya.</dd></div>
       <div><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><dt>Unduh massal</dt><dd>Isi sampai 5 kolom sekaligus, lalu unduh semuanya dengan satu ketukan.</dd></div>
-      <div><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg></span><dt>Video, foto, dan audio</dt><dd>Postingan slideshow diunduh per foto, dan musiknya bisa diambil sebagai MP3.</dd></div>
+      <div><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg></span><dt>Video, foto, dan audio</dt><dd>Slideshow TikTok diunduh per foto, dan musiknya bisa diambil sebagai MP3.</dd></div>
       <div><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 017.6-1.7"/></svg></span><dt>Gratis dan tanpa login</dt><dd>Tidak perlu daftar atau memasang aplikasi. Cukup buka dari browser HP atau komputer.</dd></div>
     </dl>
   </section>
 
   <section class="block" id="faq">
     <h2>Tanya jawab</h2>
-    <details><summary>Apakah gratis?</summary><p>Ya, gratis dan tanpa batas akun. Kecepatan proses mengikuti batas layanan data yang dipakai, jadi link diproses satu per satu dengan jeda singkat.</p></details>
+    <details><summary>Apakah gratis?</summary><p>Ya, gratis dan tanpa batas akun. Link diproses satu per satu dengan jeda singkat agar tidak ditolak server.</p></details>
+    <details><summary>Bagaimana cara ganti ke Instagram atau Facebook?</summary><p>Ketuk titik tiga di pojok kanan atas, lalu pilih platform. Kolom link dikosongkan saat berganti.</p></details>
     <details><summary>Berapa link yang bisa diproses sekaligus?</summary><p>Maksimal 5 link per proses, sesuai jumlah kolom.</p></details>
-    <details><summary>Bagaimana cara mencari akun atau video?</summary><p>Di bagian Cari, pilih Akun lalu ketik username (tanpa @), atau pilih Kata kunci untuk mencari video. Ketuk video yang kamu mau, linknya otomatis masuk ke kolom link. Pencarian akun memakai username persis, bukan nama tampilan.</p></details>
-    <details><summary>Bagaimana menghapus link?</summary><p>Ketuk tombol &times; di sebelah kolom untuk menghapus satu link, atau ketuk Hapus semua untuk mengosongkan semua kolom sekaligus.</p></details>
-    <details><summary>Bagaimana agar video masuk ke galeri?</summary><p>Ketuk Unduh semua. File masuk ke folder Download dan biasanya langsung muncul di Galeri. Jika Chrome menanyakan unduhan beberapa file, ketuk Izinkan. Kamu juga bisa ketuk Simpan ke galeri (Bagikan) lalu pilih Galeri atau Google Foto. Atau, ketuk Unduh per item, lalu di pemutar pilih titik tiga &gt; Download.</p></details>
+    <details><summary>Bagaimana cara mencari akun atau video?</summary><p>Pencarian hanya ada di TikTok. Pilih Akun lalu ketik username (tanpa @), atau pilih Kata kunci. Ketuk video yang kamu mau, linknya otomatis masuk ke kolom link.</p></details>
+    <details><summary>Bagaimana agar video masuk ke galeri?</summary><p>Ketuk Unduh semua. File masuk ke folder Download dan biasanya langsung muncul di Galeri. Jika Chrome menanyakan unduhan beberapa file, ketuk Izinkan. Kamu juga bisa ketuk Simpan ke galeri (Bagikan) lalu pilih Galeri atau Google Foto.</p></details>
+    <details><summary>Kenapa Instagram atau Facebook kadang gagal?</summary><p>Hanya konten publik yang bisa diambil. Kedua platform sering mengubah halamannya, dan Instagram sering meminta login, jadi sesekali ada link yang gagal. Coba link lain atau ulangi nanti.</p></details>
     <details><summary>Video privat bisa diunduh?</summary><p>Tidak. Hanya video dan foto yang bersifat publik yang bisa diproses.</p></details>
   </section>
 </main>
@@ -322,22 +349,54 @@
 <footer>
   <div class="wrap">
     <p>Unduh hanya konten milikmu sendiri atau yang pemiliknya mengizinkan. Hak cipta tetap milik pembuat aslinya.</p>
-    <p>Snaptok tidak berafiliasi dengan TikTok atau ByteDance.</p>
+    <p>Snaptok tidak berafiliasi dengan TikTok, Instagram, Facebook, ByteDance, atau Meta.</p>
   </div>
 </footer>
 
 <script>
 (() => {
   "use strict";
-  const API = "https://www.tikwm.com/api/";
-  const HOST = "https://www.tikwm.com";
+
+  // ===== PENGATURAN: ganti dengan alamat Worker-mu (tanpa "/" di akhir) =====
+  const WORKER = "https://dowtot.antonpnb25.workers.dev";
+
+  const TW_API = "https://www.tikwm.com/api/";
+  const TW_HOST = "https://www.tikwm.com";
   const SLOTS = 5;
+  const hasWorker = /^https:\/\//.test(WORKER) && !WORKER.includes("NAMAKAMU");
+  const DOT = " \u00b7 ";
+
+  const PLAT = {
+    tiktok: {
+      name: "TikTok", audio: true, ph: "https://vt.tiktok.com/xxxx/",
+      re: /^https?:\/\/[^\s\/]*tiktok\.com\/[^\s]{5,}/i,
+      pre: "Unduh video ", post: " tanpa watermark",
+      chip: ["Gratis", "Tanpa login", "Tanpa watermark"].join(DOT),
+      lead: "Video HD, foto, dan audio MP3. Tempel link, tunggu sebentar, lalu ketuk Unduh."
+    },
+    instagram: {
+      name: "Instagram", audio: false, ph: "https://www.instagram.com/reel/xxxx/",
+      re: /^https?:\/\/[^\s\/]*instagram\.com\/[^\s]{3,}/i,
+      pre: "Unduh video ", post: " kualitas asli",
+      chip: ["Gratis", "Tanpa login", "Kualitas asli"].join(DOT),
+      lead: "Reel, video, dan foto dari akun publik. Tempel link, tunggu sebentar, lalu ketuk Unduh."
+    },
+    facebook: {
+      name: "Facebook", audio: false, ph: "https://www.facebook.com/watch/?v=xxxx",
+      re: /^https?:\/\/[^\s\/]*(facebook\.com|fb\.watch|fb\.com)\/[^\s]{3,}/i,
+      pre: "Unduh video ", post: " kualitas HD",
+      chip: ["Gratis", "Tanpa login", "HD jika tersedia"].join(DOT),
+      lead: "Video publik Facebook dan Reels. Tempel link, tunggu sebentar, lalu ketuk Unduh."
+    }
+  };
+  let plat = "tiktok";
+
   const $ = (id) => document.getElementById(id);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const abs = (u) => (!u ? "" : /^https?:/i.test(u) ? u : HOST + (u.startsWith("/") ? "" : "/") + u);
-  const safe = (s) => String(s || "tiktok").replace(/[^\w\-]+/g, "_").slice(0, 40);
+  const abs = (u) => (!u ? "" : /^https?:/i.test(u) ? u : TW_HOST + (u.startsWith("/") ? "" : "/") + u);
+  const safe = (s) => String(s || "media").replace(/[^\w\-]+/g, "_").slice(0, 40);
 
-  // ---------- jalur koneksi: langsung dulu, lalu proxy CORS publik ----------
+  // ---------- jalur koneksi TikTok: langsung dulu, lalu proxy CORS publik ----------
   const ROUTES = [
     (u) => u,
     (u) => "https://api.codetabs.com/v1/proxy/?quest=" + encodeURIComponent(u),
@@ -388,8 +447,6 @@
     const inp = document.createElement("input");
     inp.type = "text"; inp.inputMode = "url"; inp.autocomplete = "off"; inp.spellcheck = false;
     inp.autocapitalize = "off"; inp.id = "link" + i;
-    inp.placeholder = i === 0 ? "https://vt.tiktok.com/xxxx/" : "Tempel link TikTok";
-    inp.setAttribute("aria-label", "Link TikTok " + (i + 1));
     const x = document.createElement("button");
     x.type = "button"; x.className = "x"; x.textContent = "\u00d7"; x.disabled = true;
     x.setAttribute("aria-label", "Hapus link " + (i + 1));
@@ -434,33 +491,59 @@
   // ---------- link ----------
   function parseLinks(text) {
     const parts = text.replace(/(https?:\/\/)/gi, "\n$1").split(/\s+/);
-    const m = parts.filter((x) => /^https?:\/\/[^\s]*tiktok\.com\/[^\s]{5,}/i.test(x));
+    const m = parts.filter((x) => PLAT[plat].re.test(x));
     return [...new Set(m.map((s) => s.replace(/[)\],.;]+$/, "")))];
   }
 
+  // Hasil lookup selalu diseragamkan: {id, title, cover, hd, sd, music, images[]}
   async function lookup(url) {
-    for (let i = 0; i < 3; i++) {
-      const j = await getJSON(API + "?hd=1&url=" + encodeURIComponent(url), "link");
-      if (j.code === 0 && j.data) return j.data;
-      if (/limit/i.test(j.msg || "") && i < 2) { await sleep(2500); continue; }
-      throw new Error("Link tidak bisa diproses (pastikan publik)");
+    if (plat === "tiktok") {
+      for (let i = 0; i < 3; i++) {
+        const j = await getJSON(TW_API + "?hd=1&url=" + encodeURIComponent(url), "link");
+        if (j.code === 0 && j.data) {
+          const d = j.data;
+          return {
+            id: d.id, title: d.title, cover: abs(d.cover || d.origin_cover),
+            hd: abs(d.hdplay || d.play), sd: abs(d.play || d.hdplay),
+            music: abs(d.music || (d.music_info && d.music_info.play)),
+            images: Array.isArray(d.images) ? d.images.map(abs) : []
+          };
+        }
+        if (/limit/i.test(j.msg || "") && i < 2) { await sleep(2500); continue; }
+        throw new Error("Link tidak bisa diproses (pastikan publik)");
+      }
     }
+    if (!hasWorker) throw new Error("Alamat Worker belum diisi di kode (WORKER).");
+    let res;
+    try { res = await fetch(WORKER + "/info?url=" + encodeURIComponent(url)); }
+    catch (e) { throw new Error("Worker tidak bisa dihubungi"); }
+    let j = null;
+    try { j = await res.json(); } catch (e) {}
+    if (!j || !res.ok || !j.ok) throw new Error((j && j.error) || "Link tidak bisa diproses (pastikan publik)");
+    return { id: j.id, title: j.title, cover: j.cover, hd: j.hd, sd: j.sd, music: "", images: j.images || [] };
   }
 
   function filesFor(item, idx, fmt) {
     const d = item.data; if (!d) return [];
     const id = String(idx + 1).padStart(2, "0") + "_" + safe(d.id);
-    const music = d.music || (d.music_info && d.music_info.play);
     const out = [];
     if (fmt === "audio") {
-      if (music) out.push({ url: abs(music), name: id + ".mp3" });
-    } else if (Array.isArray(d.images) && d.images.length) {
-      d.images.forEach((u, i) => out.push({ url: abs(u), name: id + "_foto" + (i + 1) + ".jpg" }));
+      if (d.music) out.push({ url: d.music, name: id + ".mp3" });
+    } else if (d.images && d.images.length) {
+      d.images.forEach((u, i) => out.push({ url: u, name: id + "_foto" + (i + 1) + ".jpg" }));
     } else {
-      const u = fmt === "hd" ? (d.hdplay || d.play) : (d.play || d.hdplay);
-      if (u) out.push({ url: abs(u), name: id + ".mp4" });
+      const u = fmt === "hd" ? (d.hd || d.sd) : (d.sd || d.hd);
+      if (u) out.push({ url: u, name: id + ".mp4" });
     }
     return out;
+  }
+
+  // Instagram/Facebook diunduh lewat Worker agar langsung tersimpan sebagai file
+  function hrefFor(f) {
+    if (plat !== "tiktok" && hasWorker) {
+      return { href: WORKER + "/dl?u=" + encodeURIComponent(f.url) + "&n=" + encodeURIComponent(f.name), direct: false };
+    }
+    return { href: f.url, direct: true };
   }
 
   // ---------- suara ----------
@@ -513,8 +596,10 @@
       it.acts.append(b);
     } else if (it.state === "ok") {
       files.forEach((f, k) => {
+        const h = hrefFor(f);
         const a = document.createElement("a");
-        a.className = "one dl"; a.href = f.url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.download = f.name;
+        a.className = "one dl"; a.href = h.href; a.rel = "noopener noreferrer"; a.download = f.name;
+        if (h.direct) a.target = "_blank";
         a.textContent = fmtSel.value === "audio" ? "Unduh MP3" : files.length > 1 ? "Foto " + (k + 1) : "Unduh";
         it.acts.append(a);
       });
@@ -537,10 +622,7 @@
       }
       it.info.querySelector("strong").textContent = title(it);
       const s = it.info.querySelector("small"); s.className = c; s.textContent = t;
-      if (it.data && it.thumb.hidden) {
-        const cv = it.data.cover || it.data.origin_cover;
-        if (cv) { it.thumb.src = abs(cv); it.thumb.hidden = false; }
-      }
+      if (it.data && it.thumb.hidden && it.data.cover) { it.thumb.src = it.data.cover; it.thumb.hidden = false; }
       setActions(it, files);
     });
 
@@ -587,6 +669,22 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
 
+  // TikTok: coba langsung dulu. Instagram/Facebook: lewat Worker dulu.
+  async function getBlob(f) {
+    const proxied = hasWorker ? WORKER + "/dl?u=" + encodeURIComponent(f.url) : "";
+    const order = plat === "tiktok" ? [f.url, proxied] : [proxied, f.url];
+    let last = null;
+    for (const u of order) {
+      if (!u) continue;
+      try {
+        const r = await fetch(u);
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return await r.blob();
+      } catch (e) { last = e; }
+    }
+    throw last || new Error("gagal");
+  }
+
   dlAll.addEventListener("click", async () => {
     if (working) return;
     const files = allFiles(); if (!files.length) return;
@@ -598,9 +696,7 @@
       setBar(k / files.length);
       setStatus("Mengunduh " + (k + 1) + " dari " + files.length + "…");
       try {
-        const res = await fetch(f.url);
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const blob = await res.blob();
+        const blob = await getBlob(f);
         const ext = f.name.split(".").pop();
         const file = new File([blob], f.name, { type: MIME[ext] || blob.type });
         prepared.push(file);
@@ -651,12 +747,12 @@
           it.state = "err"; it.msg = e.message === "BLOCKED" ? "Gagal terhubung, coba lagi" : e.message;
         }
         refresh();
-        if (items.some((x) => x.state === "wait")) await sleep(1200);
+        if (items.some((x) => x.state === "wait")) await sleep(plat === "tiktok" ? 1200 : 400);
       }
     } finally { pumping = false; }
   }
 
-  // ---------- pencarian akun / video ----------
+  // ---------- pencarian akun / video (khusus TikTok) ----------
   const sIn = $("q"), sGo = $("qgo"), sRes = $("results"), sGrid = $("rgrid"), sMore = $("rmore"), sInfo = $("rinfo"), sClose = $("rclose");
   const sSeg = [...document.querySelectorAll("#qSeg button")];
   const PAGE = 12;
@@ -666,7 +762,7 @@
   async function tw(path, params) {
     const qs = new URLSearchParams(params).toString();
     for (let i = 0; i < 3; i++) {
-      const j = await getJSON(API + path + "?" + qs, "search");
+      const j = await getJSON(TW_API + path + "?" + qs, "search");
       if (j.code === 0 && j.data) return j.data;
       if (/limit/i.test(j.msg || "") && i < 2) { await sleep(2500); continue; }
       throw new Error(j.msg || "Tidak ada hasil");
@@ -675,7 +771,7 @@
 
   function rinfoUpdate() {
     const n = inputs.filter((i) => parseLinks(i.value).length).length;
-    const txt = sMsg || (sFull ? "Kolom penuh (" + SLOTS + "/" + SLOTS + "). Hapus salah satu dulu." : "Dipilih " + n + "/" + SLOTS + " \u00b7 ketuk video untuk memilih");
+    const txt = sMsg || (sFull ? "Kolom penuh (" + SLOTS + "/" + SLOTS + "). Hapus salah satu dulu." : "Dipilih " + n + "/" + SLOTS + DOT + "ketuk video untuk memilih");
     sInfo.textContent = sBusy ? "Mencari…" : txt;
     sInfo.className = !sBusy && (sMsg || sFull) ? "err" : "";
   }
@@ -766,7 +862,7 @@
     try {
       const t = await navigator.clipboard.readText();
       const links = parseLinks(t);
-      if (!links.length) { setStatus("Tidak ada link TikTok di clipboard.", true); return; }
+      if (!links.length) { setStatus("Tidak ada link " + PLAT[plat].name + " di clipboard.", true); return; }
       const start = inputs.findIndex((inp) => !inp.value.trim());
       if (start < 0) { setStatus("Semua kolom sudah terisi. Hapus salah satu dulu.", true); return; }
       const left = place(links, start, false);
@@ -775,14 +871,60 @@
     } catch (e) { setStatus("Browser tidak mengizinkan akses clipboard. Tempel manual di kolom.", true); }
   });
 
+  // ---------- format ----------
   const segBtns = [...document.querySelectorAll("#fmtSeg button")];
-  segBtns.forEach((b) => b.addEventListener("click", () => {
-    fmtSel.value = b.dataset.v;
-    segBtns.forEach((x) => { const on = x === b; x.setAttribute("aria-checked", on ? "true" : "false"); x.classList.toggle("on", on); });
+  function selectFmt(v) {
+    fmtSel.value = v;
+    segBtns.forEach((x) => { const on = x.dataset.v === v; x.setAttribute("aria-checked", on ? "true" : "false"); x.classList.toggle("on", on); });
     fmtSel.dispatchEvent(new Event("change"));
+  }
+  segBtns.forEach((b) => b.addEventListener("click", () => selectFmt(b.dataset.v)));
+  fmtSel.addEventListener("change", () => { holdMsg = ""; refresh(); });
+
+  // ---------- pilih platform (menu titik tiga) ----------
+  const menuBtn = $("menuBtn"), pop = $("pop");
+  const popItems = [...pop.querySelectorAll("button")];
+
+  function openMenu(o) { pop.hidden = !o; menuBtn.setAttribute("aria-expanded", o ? "true" : "false"); }
+  menuBtn.addEventListener("click", (e) => { e.stopPropagation(); openMenu(pop.hidden); });
+  document.addEventListener("click", (e) => { if (!pop.hidden && !pop.contains(e.target)) openMenu(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pop.hidden) { openMenu(false); menuBtn.focus(); } });
+  popItems.forEach((b) => b.addEventListener("click", () => {
+    openMenu(false);
+    if (b.dataset.p === plat) return;
+    if (working) { setStatus("Tunggu unduhan selesai dulu.", true); return; }
+    setPlat(b.dataset.p);
   }));
 
-  fmtSel.addEventListener("change", () => { holdMsg = ""; refresh(); });
+  function setPlat(p) {
+    if (!PLAT[p]) p = "tiktok";
+    plat = p;
+    const c = PLAT[p];
+    document.title = "Snaptok - Unduh video " + c.name + (p === "tiktok" ? " tanpa watermark" : "");
+    $("hPre").textContent = c.pre; $("hName").textContent = c.name; $("hPost").textContent = c.post;
+    $("chipTxt").textContent = c.chip;
+    $("lead").textContent = c.lead;
+    $("cur").textContent = c.name;
+    $("fieldsLabel").textContent = "Tempel link " + c.name;
+    inputs.forEach((inp, i) => {
+      inp.value = "";
+      inp.placeholder = i === 0 ? c.ph : "Tempel link " + c.name;
+      inp.setAttribute("aria-label", "Link " + c.name + " " + (i + 1));
+    });
+    $("searchBox").hidden = p !== "tiktok";
+    sRes.hidden = true; sGrid.replaceChildren(); sSeen.clear();
+    $("audioBtn").hidden = !c.audio;
+    $("fmtSeg").classList.toggle("c2", !c.audio);
+    if (!c.audio && fmtSel.value === "audio") selectFmt("hd");
+    popItems.forEach((b) => b.setAttribute("aria-checked", b.dataset.p === p ? "true" : "false"));
+    try { localStorage.setItem("snaptok-plat", p); } catch (e) {}
+    prepared = []; preparedKey = ""; shAll.hidden = true; setBar(null); setStatus("");
+    sync();
+  }
+
+  let first = "tiktok";
+  try { first = localStorage.getItem("snaptok-plat") || "tiktok"; } catch (e) {}
+  setPlat(first);
 })();
 </script>
 </body>
