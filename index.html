@@ -6,6 +6,7 @@
 <title>Snaptok - Unduh video TikTok, Instagram, Facebook</title>
 <meta name="description" content="Unduh video TikTok tanpa watermark, juga Instagram dan Facebook. Tempel link, ketuk Unduh. Gratis, tanpa login.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230f172a%22/><path d=%22M16 8v11m0 0-5-5m5 5 5-5M9 24h14%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/></svg>">
+<script>try{var t=localStorage.getItem("snaptok-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -47,6 +48,8 @@
   .menu { position: relative; }
   .dots { width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; display: grid; place-items: center; }
   .dots:hover { background: var(--soft); }
+  .themeBtn { height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 1.05rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+  .themeBtn:hover { background: var(--soft); }
   .dots svg { width: 22px; height: 22px; fill: currentColor; }
   .pop { position: absolute; right: 0; top: calc(100% + 6px); min-width: 220px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 6px; z-index: 40; }
   .pop .cap { margin: 6px 14px 4px; font-size: .74rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
@@ -233,6 +236,7 @@
         <a href="#faq">Tanya jawab</a>
       </nav>
       <span class="cur" id="cur">TikTok</span>
+      <button class="themeBtn" id="themeBtn" type="button" aria-label="Ganti mode gelap atau terang" title="Mode gelap / terang">🌛🌟</button>
       <div class="menu">
         <button class="dots" id="menuBtn" type="button" aria-label="Pilih platform" aria-haspopup="menu" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
@@ -356,6 +360,21 @@
 <script>
 (() => {
   "use strict";
+
+  // ---------- mode gelap / terang 🌛🌟 ----------
+  const themeBtn = document.getElementById("themeBtn");
+  function curTheme() {
+    return document.documentElement.dataset.theme ||
+      (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  }
+  function paintThemeBtn() { themeBtn.textContent = curTheme() === "dark" ? "🌟 Terang" : "🌛 Gelap"; }
+  themeBtn.addEventListener("click", () => {
+    const next = curTheme() === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("snaptok-theme", next); } catch (e) {}
+    paintThemeBtn();
+  });
+  paintThemeBtn();
 
   // ===== PENGATURAN: ganti dengan alamat Worker-mu (tanpa "/" di akhir) =====
   const WORKER = "https://dowtot.antonpnb25.workers.dev";
@@ -756,7 +775,7 @@
   const sIn = $("q"), sGo = $("qgo"), sRes = $("results"), sGrid = $("rgrid"), sMore = $("rmore"), sInfo = $("rinfo"), sClose = $("rclose");
   const sSeg = [...document.querySelectorAll("#qSeg button")];
   const PAGE = 12;
-  let sMode = "user", sQ = "", sCursor = "0", sHas = false, sBusy = false, sMsg = "", sFull = false;
+  let sMode = "user", sQ = "", sCursor = "0", sHas = false, sBusy = false, sMsg = "", sFull = false, sPending = [];
   const sSeen = new Set();
 
   async function tw(path, params) {
@@ -767,6 +786,35 @@
       if (/limit/i.test(j.msg || "") && i < 2) { await sleep(2500); continue; }
       throw new Error(j.msg || "Tidak ada hasil");
     }
+  }
+
+  // Profil TikTok publik lewat Microlink (CORS terbuka). Server lama (tikwm)
+  // kini menolak permintaan browser dengan tantangan Cloudflare 403.
+  async function microlinkUser(username) {
+    const target = "https://www.tiktok.com/@" + encodeURIComponent(username);
+    const qs = new URLSearchParams({
+      url: target,
+      "data.videos.selectorAll": "a[href*='/video/']",
+      "data.videos.attr.href.attr": "href",
+      "data.videos.attr.href.type": "url",
+      "data.videos.attr.cover.selector": "img",
+      "data.videos.attr.cover.attr": "src",
+      "data.videos.attr.views.attr": "text"
+    });
+    const ctrl = new AbortController();
+    const to = setTimeout(() => ctrl.abort(), 45000);
+    let j;
+    try {
+      const res = await fetch("https://api.microlink.io?" + qs, { signal: ctrl.signal });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      j = await res.json();
+    } finally { clearTimeout(to); }
+    const d = (j && j.data) || {};
+    const vids = (Array.isArray(d.videos) ? d.videos : [])
+      .filter((v) => v && /tiktok\.com\/@[^/]+\/video\/\d+/.test(v.href || ""))
+      .map((v) => ({ url: v.href.split("?")[0], cover: v.cover || "",
+                     title: v.views ? "▶ " + String(v.views).replace(/Pinned/i, " · disematkan") + " ditonton" : "" }));
+    return { author: d.author || "", vids };
   }
 
   function rinfoUpdate() {
@@ -795,8 +843,9 @@
   }
 
   function addCard(v) {
-    const id = v.video_id || v.id;
-    const au = (v.author && v.author.unique_id) || (sMode === "user" ? sQ : "");
+    const m = /tiktok\.com\/@([^/]+)\/video\/(\d+)/.exec(v.url || "");
+    const id = v.video_id || v.id || (m && m[2]);
+    const au = (v.author && v.author.unique_id) || (m && m[1]) || (sMode === "user" ? sQ : "");
     if (!id || !au) return;
     const url = "https://www.tiktok.com/@" + au + "/video/" + id;
     if (sSeen.has(url)) return;
@@ -827,17 +876,40 @@
     if (!more) {
       const raw = sIn.value.trim().replace(/^@+/, "");
       if (!raw) { sIn.focus(); return; }
-      sQ = raw; sCursor = "0"; sHas = false; sSeen.clear(); sGrid.replaceChildren();
+      sQ = raw; sCursor = "0"; sHas = false; sPending = []; sSeen.clear(); sGrid.replaceChildren();
     }
     sBusy = true; sMsg = ""; sRes.hidden = false; sGo.disabled = true; sMore.hidden = true; rinfoUpdate();
     try {
-      const d = sMode === "user"
-        ? await tw("user/posts", { unique_id: "@" + sQ, count: PAGE, cursor: sCursor, hd: 1 })
-        : await tw("feed/search", { keywords: sQ, count: PAGE, cursor: sCursor, hd: 1 });
-      const vids = Array.isArray(d.videos) ? d.videos : [];
-      vids.forEach(addCard);
-      sCursor = String(d.cursor != null ? d.cursor : (+sCursor + vids.length));
-      sHas = !!d.hasMore && vids.length > 0;
+      if (more && sPending.length) {
+        sPending.splice(0, PAGE).forEach(addCard);
+        sHas = sPending.length > 0;
+      } else if (sMode === "user" && !more) {
+        let done = false;
+        try {
+          const r = await microlinkUser(sQ);
+          if (r.vids.length) {
+            sPending = r.vids.slice(PAGE);
+            r.vids.slice(0, PAGE).forEach(addCard);
+            sHas = sPending.length > 0;
+            done = true;
+          }
+        } catch (e) { /* lanjut ke server cadangan */ }
+        if (!done) {
+          const d = await tw("user/posts", { unique_id: "@" + sQ, count: PAGE, cursor: sCursor, hd: 1 });
+          const vids = Array.isArray(d.videos) ? d.videos : [];
+          vids.forEach(addCard);
+          sCursor = String(d.cursor != null ? d.cursor : (+sCursor + vids.length));
+          sHas = !!d.hasMore && vids.length > 0;
+        }
+      } else {
+        const d = sMode === "user"
+          ? await tw("user/posts", { unique_id: "@" + sQ, count: PAGE, cursor: sCursor, hd: 1 })
+          : await tw("feed/search", { keywords: sQ, count: PAGE, cursor: sCursor, hd: 1 });
+        const vids = Array.isArray(d.videos) ? d.videos : [];
+        vids.forEach(addCard);
+        sCursor = String(d.cursor != null ? d.cursor : (+sCursor + vids.length));
+        sHas = !!d.hasMore && vids.length > 0;
+      }
       if (!sGrid.children.length) sMsg = sMode === "user" ? "Akun tidak ditemukan atau tidak punya video publik." : "Tidak ada video untuk kata kunci ini.";
     } catch (e) {
       sMsg = e.message === "BLOCKED"
