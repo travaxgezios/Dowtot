@@ -128,6 +128,15 @@
   .sbar .go { flex: none; height: 48px; padding: 0 22px; font: inherit; font-weight: 800; color: var(--surface); background: var(--ink); border: 0; border-radius: 14px; cursor: pointer; }
   .sbar .go:disabled { opacity: .55; cursor: progress; }
   #results { margin-top: 16px; }
+  .prog { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); }
+  .prog-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: .88rem; font-weight: 600; color: var(--muted); }
+  .prog-top strong { font-size: 1.15rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .prog .bar2 { height: 10px; margin-top: 9px; background: var(--surface); border-radius: 999px; overflow: hidden; }
+  .prog .bar2 > i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), var(--red)); transition: width .18s ease; }
+  .prog.done .bar2 > i { background: var(--ok); }
+  .prog.err { background: var(--badbg); border-color: transparent; }
+  .prog.err .prog-top, .prog.err .prog-top strong { color: var(--bad); }
+  .prog.err .bar2 > i { background: var(--bad); }
   .rhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; font-size: .84rem; font-weight: 600; color: var(--muted); }
   .rhead .err { color: var(--bad); }
   .racts { display: flex; gap: 6px; }
@@ -270,6 +279,10 @@
           <button class="go" id="qgo" type="button">Cari</button>
         </div>
         <p class="hint">Ketuk video dari hasil, linknya otomatis masuk ke kolom di bawah.</p>
+        <div class="prog" id="sProg" hidden role="progressbar" aria-label="Proses pencarian" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="prog-top"><span id="sProgTxt">Menghubungi server…</span><strong id="sProgPct">0%</strong></div>
+          <div class="bar2"><i id="sProgBar"></i></div>
+        </div>
         <div id="results" hidden>
           <div class="rhead">
             <span id="rinfo" role="status" aria-live="polite"></span>
@@ -307,7 +320,10 @@
       </div>
 
       <p id="status" role="status" aria-live="polite"></p>
-      <div class="bar" id="barWrap" hidden><i id="bar"></i></div>
+      <div class="prog" id="dProg" hidden role="progressbar" aria-label="Proses unduhan" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="prog-top"><span id="dProgTxt">Memproses…</span><strong id="dProgPct">0%</strong></div>
+        <div class="bar2"><i id="dProgBar"></i></div>
+      </div>
 
       <section id="panel" hidden>
         <div class="allrow" id="allRow" hidden>
@@ -429,11 +445,12 @@
 
   async function getJSON(url, kind) {
     let lastErr = null;
-    for (let k = 0; k < ROUTES.length; k++) {
+    const maxRoutes = kind === "search" ? 3 : ROUTES.length;
+    for (let k = 0; k < maxRoutes; k++) {
       const idx = (bestRoute[kind] + k) % ROUTES.length;
       try {
         const ctrl = new AbortController();
-        const to = setTimeout(() => ctrl.abort(), 15000);
+        const to = setTimeout(() => ctrl.abort(), kind === "search" ? 8000 : 15000);
         const res = await fetch(ROUTES[idx](url), { signal: ctrl.signal });
         clearTimeout(to);
         if (!res.ok) throw new Error("HTTP " + res.status);
@@ -448,7 +465,7 @@
     throw err;
   }
 
-  const fmtSel = $("fmt"), statusEl = $("status"), bar = $("bar"), barWrap = $("barWrap");
+  const fmtSel = $("fmt"), statusEl = $("status");
   const panel = $("panel"), listEl = $("list"), fieldsEl = $("fields"), clearAllBtn = $("clearAll");
   const allRow = $("allRow"), dlAll = $("dlAll"), shAll = $("shAll");
 
@@ -458,7 +475,51 @@
   let prepared = [], preparedKey = "", working = false;
 
   function setStatus(msg, err) { statusEl.textContent = msg || ""; statusEl.className = err ? "error" : ""; }
-  function setBar(p) { barWrap.hidden = p == null; if (p != null) bar.style.width = Math.round(p * 100) + "%"; }
+
+  // Indikator persen: bergerak mengikuti tahap request yang benar-benar berjalan,
+  // berhenti di bawah 100% selama belum selesai, 100% hanya saat hasil tampil,
+  // dan berhenti merah di persen terakhir bila gagal/timeout.
+  function makeProgress(wrapId, txtId, pctId, barId) {
+    const wrap = $(wrapId), txt = $(txtId), pctEl = $(pctId), barEl = $(barId);
+    let pct = 0, cap = 0, timer = null, stageTimers = [], hideTimer = null;
+    function render() {
+      const shown = Math.floor(pct);
+      barEl.style.width = shown + "%";
+      pctEl.textContent = shown + "%";
+      wrap.setAttribute("aria-valuenow", shown);
+    }
+    function clearAll() { clearInterval(timer); timer = null; stageTimers.forEach(clearTimeout); stageTimers = []; clearTimeout(hideTimer); }
+    return {
+      start(label) {
+        clearAll();
+        pct = 2; cap = 35;
+        wrap.hidden = false; wrap.className = "prog"; txt.textContent = label || "Menghubungi server…";
+        render();
+        timer = setInterval(() => { if (pct < cap) { pct = Math.min(cap, pct + Math.max(0.4, (cap - pct) * 0.07)); render(); } }, 140);
+        stageTimers.push(setTimeout(() => this.stage(68, "Menunggu jawaban server…"), 1100));
+        stageTimers.push(setTimeout(() => this.stage(86, "Server lambat, masih menunggu…"), 6000));
+        stageTimers.push(setTimeout(() => this.stage(93, "Hampir selesai, jangan tutup halaman…"), 15000));
+      },
+      stage(newCap, label) { cap = Math.max(cap, Math.min(95, newCap)); if (label) txt.textContent = label; },
+      set(p, label) { // persen nyata (mis. unduhan per file)
+        clearAll(); wrap.hidden = false; wrap.className = "prog";
+        pct = Math.max(0, Math.min(100, p)); if (label) txt.textContent = label; render();
+      },
+      done(label) {
+        clearAll(); pct = 100; wrap.hidden = false; wrap.className = "prog done";
+        txt.textContent = label || "Selesai"; render();
+        hideTimer = setTimeout(() => { wrap.hidden = true; }, 1200);
+      },
+      fail(label) {
+        clearAll(); wrap.hidden = false; wrap.className = "prog err";
+        txt.textContent = label || "Gagal"; render();
+      },
+      hide() { clearAll(); wrap.hidden = true; }
+    };
+  }
+  const sProg = makeProgress("sProg", "sProgTxt", "sProgPct", "sProgBar");
+  const dProg = makeProgress("dProg", "dProgTxt", "dProgPct", "dProgBar");
+  function setBar(p, label) { if (p == null) dProg.hide(); else dProg.set(p * 100, label || "Memproses…"); }
 
   // ---------- kolom link ----------
   const inputs = [], xBtns = [];
@@ -681,10 +742,12 @@
     if (working) return;
     if (!items.length) { setBar(null); setStatus(holdMsg, !!holdMsg); return; }
     if (preparing) {
-      setBar(done / items.length);
-      setStatus("Menyiapkan " + Math.floor(done) + " dari " + items.length + " link…");
+      const pct = Math.round(done / items.length * 100);
+      setBar(done / items.length, "Menyiapkan link… " + pct + "%");
+      setStatus("Menyiapkan " + Math.floor(done) + " dari " + items.length + " link… " + pct + "%");
     } else {
-      setBar(null);
+      if (ready || failed) dProg.done(failed && !ready ? "Selesai, ada yang gagal" : "Selesai — link siap");
+      else setBar(null);
       if (holdMsg) setStatus(holdMsg);
       else setStatus(ready + " dari " + items.length + " link siap." + (failed ? " " + failed + " gagal, cek link-nya." : "") + (ready ? " Ketuk Unduh atau Unduh semua." : ""), ready === 0);
       if (freshUrls.length) { freshUrls.forEach((u) => announced.add(u)); speak("Tautan siap diunduh"); }
@@ -719,10 +782,24 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
 
-  async function getBlob(f) {
-    const r = await fetch(f.url);
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    return await r.blob();
+  async function getBlob(f, onPct) {
+    const ctrl = new AbortController();
+    const to = setTimeout(() => ctrl.abort(), 120000);
+    try {
+      const r = await fetch(f.url, { signal: ctrl.signal });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const total = +r.headers.get("content-length") || 0;
+      if (!r.body || !total || !onPct) return await r.blob();
+      const reader = r.body.getReader(), chunks = [];
+      let loaded = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value); loaded += value.length;
+        onPct(Math.min(1, loaded / total));
+      }
+      return new Blob(chunks, { type: r.headers.get("content-type") || "" });
+    } finally { clearTimeout(to); }
   }
 
   dlAll.addEventListener("click", async () => {
@@ -733,10 +810,14 @@
     let failed = 0;
     for (let k = 0; k < files.length; k++) {
       const f = files[k];
-      setBar(k / files.length);
-      setStatus("Mengunduh " + (k + 1) + " dari " + files.length + "…");
+      setBar(k / files.length, "Mengunduh file " + (k + 1) + " dari " + files.length + "…");
+      setStatus("Mengunduh " + (k + 1) + " dari " + files.length + "… " + Math.round(k / files.length * 100) + "%");
       try {
-        const blob = await getBlob(f);
+        const blob = await getBlob(f, (fp) => {
+          const overall = (k + fp) / files.length;
+          setBar(overall, "Mengunduh file " + (k + 1) + " dari " + files.length + "…");
+          setStatus("Mengunduh " + (k + 1) + " dari " + files.length + "… " + Math.round(overall * 100) + "%");
+        });
         const ext = f.name.split(".").pop();
         const file = new File([blob], f.name, { type: MIME[ext] || blob.type });
         prepared.push(file);
@@ -744,7 +825,10 @@
         await sleep(600);
       } catch (e) { failed++; }
     }
-    working = false; dlAll.disabled = false; setBar(null);
+    working = false; dlAll.disabled = false;
+    if (failed && failed < files.length) dProg.done("Selesai, sebagian gagal");
+    else if (failed) dProg.fail("Unduhan gagal — pakai tombol per item");
+    else dProg.done("Unduhan selesai — 100%");
     if (failed) {
       setStatus(failed + " file gagal diambil langsung (ditolak server). Pakai tombol Unduh per item untuk yang gagal.", true);
     } else {
@@ -811,8 +895,7 @@
 
   // Profil TikTok publik lewat Microlink (CORS terbuka). Server lama (tikwm)
   // kini menolak permintaan browser dengan tantangan Cloudflare 403.
-  async function microlinkUser(username) {
-    const target = "https://www.tiktok.com/@" + encodeURIComponent(username);
+  async function microlinkPage(target) {
     const qs = new URLSearchParams({
       url: target,
       "data.videos.selectorAll": "a[href*='/video/']",
@@ -823,7 +906,7 @@
       "data.videos.attr.views.attr": "text"
     });
     const ctrl = new AbortController();
-    const to = setTimeout(() => ctrl.abort(), 45000);
+    const to = setTimeout(() => ctrl.abort(), 30000);
     let j;
     try {
       const res = await fetch("https://api.microlink.io?" + qs, { signal: ctrl.signal });
@@ -831,11 +914,44 @@
       j = await res.json();
     } finally { clearTimeout(to); }
     const d = (j && j.data) || {};
-    const vids = (Array.isArray(d.videos) ? d.videos : [])
+    const byUrl = new Map();
+    (Array.isArray(d.videos) ? d.videos : [])
       .filter((v) => v && /tiktok\.com\/@[^/]+\/video\/\d+/.test(v.href || ""))
-      .map((v) => ({ url: v.href.split("?")[0], cover: v.cover || "",
-                     title: v.views ? "▶ " + String(v.views).replace(/Pinned/i, " · disematkan") + " ditonton" : "" }));
-    return { author: d.author || "", vids };
+      .forEach((v) => {
+        const url = v.href.split("?")[0];
+        const item = { url, cover: v.cover || "",
+          title: v.views ? "▶ " + String(v.views).replace(/Pinned/i, " · disematkan") + " ditonton" : "" };
+        const old = byUrl.get(url);
+        if (!old || (item.cover && !old.cover)) byUrl.set(url, item);
+      });
+    return { author: d.author || "", vids: [...byUrl.values()] };
+  }
+
+  function microlinkUser(username) {
+    return microlinkPage("https://www.tiktok.com/@" + encodeURIComponent(username));
+  }
+
+  // Kata kunci: halaman topik publik TikTok (discover) + halaman hashtag (tag)
+  // lewat Microlink, karena pencarian TikTok terkunci login dan server lama
+  // menolak permintaan browser. Keduanya diminta barengan, hasilnya digabung.
+  async function microlinkKeyword(keyword) {
+    const words = keyword.toLowerCase().replace(/^#+/, "").trim().split(/\s+/).filter(Boolean);
+    const discover = words.join("-").replace(/[^\w-]/g, "");
+    const tag = words.join("").replace(/[^\w]/g, "");
+    const targets = [];
+    if (discover) targets.push("https://www.tiktok.com/discover/" + encodeURIComponent(discover));
+    if (tag && tag !== discover) targets.push("https://www.tiktok.com/tag/" + encodeURIComponent(tag));
+    const settled = await Promise.allSettled(targets.map((t) => microlinkPage(t)));
+    const seen = new Set(), vids = [];
+    settled.forEach((r) => {
+      if (r.status !== "fulfilled") return;
+      r.value.vids.forEach((v) => { if (!seen.has(v.url)) { seen.add(v.url); vids.push(v); } });
+    });
+    if (!vids.length) {
+      const bad = settled.find((r) => r.status === "rejected");
+      if (bad) throw bad.reason;
+    }
+    return vids;
   }
 
   function rinfoUpdate() {
@@ -900,10 +1016,32 @@
       sQ = raw; sCursor = "0"; sHas = false; sPending = []; sSeen.clear(); sGrid.replaceChildren();
     }
     sBusy = true; sMsg = ""; sRes.hidden = false; sGo.disabled = true; sMore.hidden = true; rinfoUpdate();
+    sProg.start(more ? "Memuat hasil berikutnya…" : sMode === "user" ? "Menghubungi server, mencari akun @" + sQ + "…" : "Menghubungi server, mencari \u201c" + sQ + "\u201d…");
     try {
       if (more && sPending.length) {
+        sProg.stage(90, "Menampilkan hasil…");
         sPending.splice(0, PAGE).forEach(addCard);
         sHas = sPending.length > 0;
+      } else if (sMode === "kw" && !more) {
+        let done = false;
+        try {
+          const vids = await microlinkKeyword(sQ);
+          if (vids.length) {
+            sProg.stage(92, "Memproses hasil…");
+            sPending = vids.slice(PAGE);
+            vids.slice(0, PAGE).forEach(addCard);
+            sHas = sPending.length > 0;
+            done = true;
+          }
+        } catch (e) { /* lanjut ke server cadangan */ }
+        if (!done) {
+          sProg.stage(88, "Mencoba server cadangan…");
+          const d = await tw("feed/search", { keywords: sQ, count: PAGE, cursor: sCursor, hd: 1 });
+          const vids = Array.isArray(d.videos) ? d.videos : [];
+          vids.forEach(addCard);
+          sCursor = String(d.cursor != null ? d.cursor : (+sCursor + vids.length));
+          sHas = !!d.hasMore && vids.length > 0;
+        }
       } else if (sMode === "user" && !more) {
         let done = false;
         try {
@@ -916,6 +1054,7 @@
           }
         } catch (e) { /* lanjut ke server cadangan */ }
         if (!done) {
+          sProg.stage(88, "Mencoba server cadangan…");
           const d = await tw("user/posts", { unique_id: "@" + sQ, count: PAGE, cursor: sCursor, hd: 1 });
           const vids = Array.isArray(d.videos) ? d.videos : [];
           vids.forEach(addCard);
@@ -931,11 +1070,17 @@
         sCursor = String(d.cursor != null ? d.cursor : (+sCursor + vids.length));
         sHas = !!d.hasMore && vids.length > 0;
       }
-      if (!sGrid.children.length) sMsg = sMode === "user" ? "Akun tidak ditemukan atau tidak punya video publik." : "Tidak ada video untuk kata kunci ini.";
+      if (!sGrid.children.length) {
+        sMsg = sMode === "user" ? "Akun tidak ditemukan atau tidak punya video publik." : "Tidak ada video untuk kata kunci ini. Coba kata lain, atau cari lewat mode Akun.";
+        sProg.fail("Pencarian selesai, hasil kosong");
+      } else {
+        sProg.done("Pencarian selesai — " + sGrid.children.length + " video tampil");
+      }
     } catch (e) {
       sMsg = e.message === "BLOCKED"
         ? "Server pencarian sedang menolak permintaan. Coba lagi beberapa menit lagi, atau tempel link langsung di kolom bawah."
         : (e.message || "Gagal mencari");
+      sProg.fail("Pencarian gagal — server menolak / timeout");
     } finally {
       sBusy = false; sGo.disabled = false; sMore.hidden = !sHas; markSelected();
     }
@@ -949,7 +1094,7 @@
   sGo.addEventListener("click", () => runSearch(false));
   sIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); runSearch(false); } });
   sMore.addEventListener("click", () => runSearch(true));
-  sClose.addEventListener("click", () => { sRes.hidden = true; });
+  sClose.addEventListener("click", () => { sRes.hidden = true; if (!sBusy) sProg.hide(); });
 
   $("paste").addEventListener("click", async () => {
     try {
